@@ -19,10 +19,7 @@ try {
   await p.waitForSelector("h1");
   await p.evaluate(() => document.fonts.ready);
   await capture("start33");
-  for (const [file, msg] of [
-    ["long33.mp4", "under 20"],
-    ["big33.mp4", "720p"],
-  ]) {
+  for (const [file, msg] of [["big33.mp4", "720p"]]) {
     await upload(dir + file);
     await p
       .getByText(new RegExp(msg, "i"))
@@ -38,7 +35,9 @@ try {
   for (const key of process.argv.length > 2
     ? process.argv.slice(2)
     : ["S01", "P03", "K03", "P04", "P02", "portrait"]) {
-    const file = ["portrait", "vertical", "small"].includes(key)
+    const file = ["portrait", "vertical", "small", "extended", "long"].includes(
+      key,
+    )
       ? dir + key + "33.mp4"
       : "../../outputs/v03/v03/" + key + "/motion_original.mp4";
     if (key === "S01") {
@@ -67,6 +66,12 @@ try {
     );
     if (["portrait", "vertical", "small"].includes(key))
       await p.locator("#art").setInputFiles(dir + "adtest.jpg");
+    if (key === "extended") await p.getByText(/Using the first 20/).waitFor();
+    if (key === "long") {
+      assert.equal(await p.locator("video").evaluate((v) => v.duration), 20);
+      await btn("Reset").click();
+      continue;
+    }
     await btn("Generate").click();
     await p.locator("[role=status]").waitFor({ timeout: 5000 });
     const logs = [];

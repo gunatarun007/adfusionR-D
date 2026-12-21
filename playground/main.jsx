@@ -416,6 +416,14 @@ function App() {
             {job ? (
               <>
                 <Player key={job.key + done} job={job} />
+                {meta.original_duration && (
+                  <p className="mt-3 text-sm text-emerald-800 flex gap-2 items-center">
+                    <Clock3 />
+                    Using the first {meta.duration.toFixed(2)} s of{" "}
+                    {meta.original_duration.toFixed(2)} s. Your original file is
+                    unchanged.
+                  </p>
+                )}
                 <div className="filename flex gap-2 items-center">
                   <Film />
                   <span className="truncate">{name}</span>
@@ -441,8 +449,8 @@ function App() {
                 onClick={() => file.current.click()}
               >
                 <Illustration />
-                <h2>{pending ? "Checking video…" : "Drop a video here"}</h2>
-                <p>MP4 · Under 20 seconds · Up to 720p</p>
+                <h2>{pending ? "Preparing video…" : "Drop a video here"}</h2>
+                <p>MP4 · Up to 720p · Longer videos use the first 20 seconds</p>
                 <button
                   className="secondary"
                   disabled={busy}

@@ -96,7 +96,7 @@ def upload(video: UploadFile):
     try:
         with path.open("wb") as stream:
             shutil.copyfileobj(video.file, stream)
-        meta = metadata(path)
+        meta = metadata(path, prepare_upload=True)
         (folder / "source.json").write_text(json.dumps(meta))
     except Exception as exc:
         shutil.rmtree(folder, ignore_errors=True)

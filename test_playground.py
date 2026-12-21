@@ -36,8 +36,46 @@ class PlaygroundInput(unittest.TestCase):
 
     def test_exactly_twenty(self):
         self.write("320x180", 20)
-        with self.assertRaisesRegex(ValueError, "under 20"):
-            metadata(self.path)
+        original = self.path.read_bytes()
+        self.assertEqual(metadata(self.path, prepare_upload=True)["duration"], 20)
+        self.assertEqual(original, self.path.read_bytes())
+
+    def test_long_silent_portrait(self):
+        self.write("180x320", 22)
+        info = metadata(self.path, prepare_upload=True)
+        self.assertEqual(info["original_duration"], 22)
+        self.assertEqual(metadata(self.path)["frames"], 200)
+        self.assertFalse(info["audio"])
+
+    def test_fractional_audio(self):
+        sp.run(
+            [
+                FF,
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=s=320x180:r=30000/1001:d=21",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:duration=21",
+                "-c:v",
+                "libx264",
+                "-threads",
+                "2",
+                "-c:a",
+                "aac",
+                str(self.path),
+            ],
+            check=True,
+        )
+        info = metadata(self.path, prepare_upload=True)
+        self.assertEqual(info["rate"], "30000/1001")
+        self.assertEqual(info["frames"], 599)
+        self.assertLessEqual(info["duration"], 20)
+        self.assertTrue(info["audio"])
 
     def test_oversize(self):
         self.write("1282x720", 1)

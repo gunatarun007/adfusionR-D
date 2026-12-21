@@ -25,6 +25,25 @@ if __name__ == "__main__":
             "-i",
             f"color=black:size={shape}:duration={duration}",
         )
+    encode(
+        "extended33.mp4",
+        "-stream_loop",
+        "2",
+        "-i",
+        str(root / "outputs/v03/v03/P04/motion_original.mp4"),
+        "-t",
+        "23",
+        "-vf",
+        "fps=30",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "17",
+        "-c:a",
+        "aac",
+    )
     for name, key, transform in [
         ("portrait", "P03", "crop=320:540:640:0"),
         ("vertical", "P04", "crop=304:540:0:0"),

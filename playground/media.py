@@ -36,7 +36,75 @@ def read(path, *args):
     )
 
 
-def metadata(path):
+LIMIT = 20
+
+
+def trim_copy(path, rate, frames, audio):
+    # End on complete video frames and AAC packets, including fractional rates.
+    clip = path.with_name("excerpt.mp4")
+    args = [
+        FF,
+        "-v",
+        "error",
+        "-xerror",
+        "-protocol_whitelist",
+        "file",
+        "-f",
+        "mov",
+        "-i",
+        str(path),
+        "-t",
+        str(LIMIT),
+        "-map",
+        "0:v:0",
+        "-vf",
+        f"trim=end_frame={frames}",
+        "-r",
+        str(rate),
+        "-c:v",
+        "libx264",
+        "-threads",
+        "4",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "10",
+        "-pix_fmt",
+        "yuv420p",
+    ]
+    if audio:
+        args += [
+            "-map",
+            "0:a:0",
+            "-c:a",
+            "copy",
+            "-bsf:a",
+            f"noise=drop='gt((pts+duration)*tb,{LIMIT})'",
+        ]
+    try:
+        sp.run(
+            [*args, "-movflags", "+faststart", str(clip)],
+            check=True,
+            timeout=150,
+            stderr=sp.PIPE,
+        )
+        trimmed = metadata(clip)
+        if (
+            trimmed["frames"] != frames
+            or trimmed["rate"] != str(rate)
+            or trimmed["audio"] != audio
+        ):
+            raise ValueError("The excerpt did not preserve the frame rate or audio.")
+        # Only replace the private upload in this job's directory.
+        clip.replace(path)
+        return trimmed
+    except sp.SubprocessError as exc:
+        raise ValueError(
+            "FFmpeg could not trim this clip. Check that the MP4 is playable."
+        ) from exc
+
+
+def metadata(path, *, prepare_upload=False):
     try:
         d = read(path, "-show_format", "-show_streams")
         fmt = d["format"]
@@ -50,8 +118,10 @@ def metadata(path):
             raise ValueError("Choose an MP4 with a single video track.")
         v = videos[0]
         duration = max(float(s.get("duration", 0)) for s in [fmt, *streams])
-        if not 0 < duration < 20:
-            raise ValueError("Video must be strictly under 20 seconds.")
+        if not 0 < duration or (duration > LIMIT and not prepare_upload):
+            raise ValueError(
+                "Video duration is invalid or exceeds the 20-second limit."
+            )
         w, h = v["width"], v["height"]
         if max(w, h) > 1280 or min(w, h) > 720:
             raise ValueError("Above 720p. Use up to 1280 × 720 or 720 × 1280.")
@@ -77,17 +147,36 @@ def metadata(path):
             )
         if any(abs(float(s.get("start_time", 0))) > 0.001 for s in [v, *audio]):
             raise ValueError("Export the MP4 with video and audio starting at zero.")
+        trim = duration > LIMIT
+        if trim:
+            n = min(n, int(LIMIT * rate))
+            if n < 3:
+                raise ValueError(
+                    "The first 20 seconds must contain at least three frames."
+                )
         pts = sorted(
             int(p["pts"])
             for p in read(
-                path, "-select_streams", "v:0", "-show_entries", "packet=pts"
+                path,
+                *(["-read_intervals", f"%+{LIMIT + 1}"] if trim else []),
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "packet=pts",
             )["packets"]
         )
+        if trim:
+            pts = pts[:n]
         step = 1 / (rate * Fraction(v["time_base"]))
         if len(pts) != n or any(abs(t - i * step) > 1 for i, t in enumerate(pts)):
             raise ValueError(
                 "This clip needs a constant frame rate. Variable or broken timestamps detected."
             )
+        if trim:
+            return {
+                **trim_copy(path, rate, n, bool(audio)),
+                "original_duration": duration,
+            }
         return {
             "width": w,
             "height": h,
