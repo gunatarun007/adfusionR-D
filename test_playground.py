@@ -77,8 +77,16 @@ class PlaygroundInput(unittest.TestCase):
         self.assertLessEqual(info["duration"], 20)
         self.assertTrue(info["audio"])
 
+    def test_wide_hd_trim(self):
+        self.write("1366x720", 21)
+        info = metadata(self.path, prepare_upload=True)
+        self.assertEqual(
+            (info["width"], info["height"], info["duration"]), (1366, 720, 20)
+        )
+        self.assertEqual(info["frames"], 200)
+
     def test_oversize(self):
-        self.write("1282x720", 1)
+        self.write("1368x720", 1)
         with self.assertRaisesRegex(ValueError, "720p"):
             metadata(self.path)
 

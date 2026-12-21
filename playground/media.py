@@ -123,8 +123,8 @@ def metadata(path, *, prepare_upload=False):
                 "Video duration is invalid or exceeds the 20-second limit."
             )
         w, h = v["width"], v["height"]
-        if max(w, h) > 1280 or min(w, h) > 720:
-            raise ValueError("Above 720p. Use up to 1280 × 720 or 720 × 1280.")
+        if max(w, h) > 1366 or min(w, h) > 720:
+            raise ValueError("Above 720p. Use up to 1366 × 720 or 720 × 1366.")
         if min(w, h) < 160 or w % 2 or h % 2:
             raise ValueError("Use even dimensions with both sides at least 160 px.")
         if v["codec_name"] != "h264" or v.get("pix_fmt") not in ("yuv420p", "yuvj420p"):
