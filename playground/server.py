@@ -76,6 +76,8 @@ def worker(key):
                     log.write(line)
             if proc.wait() or not last:
                 raise RuntimeError("Worker failed")
+        if (folder / "surface.json").exists():
+            last["surface"] = json.loads((folder / "surface.json").read_text())
         job.update(last)
     except (OSError, RuntimeError, ValueError, sp.SubprocessError):
         job.update(
@@ -170,6 +172,8 @@ def art_default():
 @app.get("/api/media/{key}/{kind}")
 def media(key: str, kind: str, download: bool = False):
     job = find(key)
+    if kind == "surface" and job.get("surface"):
+        return FileResponse(RUNS / key / "surface.png", media_type="image/png")
     if kind not in FILES or (kind != "original" and job["state"] != "done"):
         raise HTTPException(404)
     return FileResponse(

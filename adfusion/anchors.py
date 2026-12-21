@@ -127,7 +127,7 @@ def supported_wall(wall, base, support, mask):
     return wall & neutral & (nearby & (mask == 0))[: len(wall)]
 
 
-def recover(src, size, hybrid, progress):
+def recover(src, size, hybrid, progress, semantic=None):
     cap = cv.VideoCapture(str(src))
     w, h = size
     n = int(cap.get(7))
@@ -149,9 +149,13 @@ def recover(src, size, hybrid, progress):
             & (ref < 245)
             & (mask == 0)
         )
+        if semantic is not None:
+            neutral = semantic & (mask == 0)
         smooth = neutral & (cv.dilate(cv.Canny(ref, 18, 42), None, iterations=5) == 0)
+        if semantic is not None:
+            smooth = neutral
         if cv.distanceTransform(np.uint8(smooth), cv.DIST_L2, 3).max() < 35:
-            raise ValueError("No broad neutral surface")
+            raise ValueError("No broad background surface")
         p = features(ref, mask)
         samples = []
         for i in np.unique(np.linspace(1, n - 1, 11, dtype=int)):

@@ -79,6 +79,20 @@ def process(
         raise ValueError("Unreadable artwork")
     method = model
     anchor_mask = None
+    adaptive = playground and model == "robust"
+    if adaptive:
+        from .surfaces import diagnostic, discover, sample, segment, visible
+
+        report("Identifying walls and objects")
+        ids, frames = sample(src, grid, N)
+        pred = segment(frames)
+        info = ids, frames, pred
+        initial = (
+            cv.resize(np.uint8(pred[0, 1] == 0), grid, interpolation=cv.INTER_NEAREST)
+            > 0
+        )
+        diagnostic(out, frames[0], initial, [], None, {"Registration incomplete": 1})
+
     if model == "robust":
         from .robust import register, screen
 
@@ -96,29 +110,57 @@ def process(
 
             report("Searching for stationary fixtures")
             try:
-                result, kind, scores, anchor_mask = recover(src, grid, hybrid, progress)
+                result, kind, scores, anchor_mask = recover(
+                    src, grid, hybrid, progress, initial if adaptive else None
+                )
             except ValueError as exc:
+                if adaptive:
+                    diagnostic(out, frames[0], initial, [], None, {str(exc): 1})
                 raise ValueError(f"{reason} / {exc}") from exc
             matrices, quality, support, recovered = result
             method = "background anchors " + kind
     else:
         matrices, quality, support, recovered = track(src, model, size=grid)
     report("Reconstructing the wall")
-    base, wall, loss, edges = mosaic(src, matrices, grid)
+    base, wall, loss, edges = mosaic(src, matrices, grid, full=adaptive)
     if model == "robust":
         wall = screen(base, wall, loss)
     if anchor_mask is not None:
         wall = supported_wall(wall, base, support[0], anchor_mask)
     report("Finding a clear surface")
-    q, quads, rank = choose(
-        wall,
-        loss,
-        edges,
-        art.shape[1] / art.shape[0],
-        matrices,
-        robust=model == "robust",
-        size=grid,
-    )
+    aspect = art.shape[1] / art.shape[0]
+    if adaptive:
+        # Keep the historical candidate as a proposal, with the same crop and edges.
+        top = round(grid[1] * 300 / 531)
+        old_base = base[:top]
+        gray = cv.cvtColor(old_base, cv.COLOR_BGR2GRAY)
+        boundaries = cv.Canny(gray, 18, 42)
+        old = screen(
+            old_base,
+            (cv.dilate(boundaries, None, iterations=2) == 0) & (loss[:top] < 0.25),
+            loss[:top],
+        )
+        zone = None
+        if anchor_mask is not None:
+            old = supported_wall(old, old_base, support[0], anchor_mask)
+            hull = cv.fillConvexPoly(
+                np.zeros_like(anchor_mask), np.int32(cv.convexHull(support[0])), 1
+            )
+            zone = cv.distanceTransform(1 - hull, cv.DIST_L2, 3) < 0.12 * grid[1]
+        try:
+            legacy = choose(old, loss[:top], boundaries, aspect, matrices, True, grid)
+        except ValueError:
+            legacy = None
+        (q, quads, rank), wall = discover(
+            out, info, base, loss, matrices, quality, aspect, legacy, zone
+        )
+        if rank["legacy"]:
+            base = old_base
+            wall = old
+    else:
+        q, quads, rank = choose(
+            wall, loss, edges, aspect, matrices, model == "robust", grid
+        )
     if anchor_mask is not None:
         rank["validation_p85_px"] = scores
     scale = W / grid[0]
@@ -164,6 +206,10 @@ def process(
                 raise ValueError("Video decode failed")
             x, y = np.int32(quad.min(0)) - 12
             u, z = np.int32(quad.max(0)) + 13
+            x, y = max(0, x), max(0, y)
+            u, z = min(W, u), min(H, z)
+            if x >= u or y >= z:
+                raise ValueError("Placement left the supported field")
             roi = np.s_[y:z, x:u]
             frame = orig.copy()
             patch = frame[roi]
@@ -197,7 +243,9 @@ def process(
                     )
                 opacity = layer[1]
                 patch[:] = blend(patch, b, layer, alpha, False)
-            coverage.append(float(np.sum(alpha * opacity) / opacity.sum()))
+            coverage.append(
+                float(np.sum(alpha * opacity) / max(float(opacity.sum()), 1e-6))
+            )
             d = cv.absdiff(frame, orig)
             protected += np.count_nonzero(d[roi][alpha == 1])
             d[roi] = 0
@@ -300,6 +348,7 @@ def process(
         raw_quads=raw_quads,
         quality=quality,
         coverage=coverage,
+        in_frame=visible(quads, (W, H)) if adaptive else np.ones(N),
         matrices=matrices,
     )
     data = {

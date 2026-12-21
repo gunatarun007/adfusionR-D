@@ -140,20 +140,11 @@ def metadata(path, *, prepare_upload=False):
                 "Export upright square pixels. Rotation metadata and anamorphic video are unsupported."
             )
         rate = Fraction(v["avg_frame_rate"])
-        n = int(v.get("nb_frames", 0))
-        if n < 3 or rate <= 0:
-            raise ValueError(
-                "At least three frames with readable timestamps are required."
-            )
+        if rate <= 0:
+            raise ValueError("The video frame rate must be positive.")
         if any(abs(float(s.get("start_time", 0))) > 0.001 for s in [v, *audio]):
             raise ValueError("Export the MP4 with video and audio starting at zero.")
         trim = duration > LIMIT
-        if trim:
-            n = min(n, int(LIMIT * rate))
-            if n < 3:
-                raise ValueError(
-                    "The first 20 seconds must contain at least three frames."
-                )
         pts = sorted(
             int(p["pts"])
             for p in read(
@@ -165,8 +156,17 @@ def metadata(path, *, prepare_upload=False):
                 "packet=pts",
             )["packets"]
         )
+        # Fragmented MP4s can omit nb_frames. Reuse the timestamp scan, which
+        # includes a second of lookahead for reordered frames on long uploads.
+        count = v.get("nb_frames")
+        n = len(pts) if count in (None, "N/A", "0", 0) else int(count)
         if trim:
+            n = min(n, int(LIMIT * rate))
             pts = pts[:n]
+        if n < 3:
+            raise ValueError(
+                "At least three frames with readable timestamps are required."
+            )
         step = 1 / (rate * Fraction(v["time_base"]))
         if len(pts) != n or any(abs(t - i * step) > 1 for i, t in enumerate(pts)):
             raise ValueError(

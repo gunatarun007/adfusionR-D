@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from playground.media import FF, PROBE, metadata
+from playground.media import FF, PROBE, metadata, read
 
 
 @unittest.skipUnless(PROBE.exists(), "Install playground dependencies first")
@@ -15,7 +15,7 @@ class PlaygroundInput(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "trial.mp4"
 
-    def write(self, size, duration):
+    def write(self, size, duration, *options):
         sp.run(
             [
                 FF,
@@ -29,10 +29,34 @@ class PlaygroundInput(unittest.TestCase):
                 "libx264",
                 "-threads",
                 "2",
+                *options,
                 str(self.path),
             ],
             check=True,
         )
+
+    def test_fragmented_mp4(self):
+        for seconds in (1, 37):
+            with self.subTest(seconds=seconds):
+                self.write(
+                    "320x180",
+                    seconds,
+                    "-bf",
+                    "0",
+                    "-movflags",
+                    "frag_keyframe+empty_moov+default_base_moof",
+                )
+                self.assertNotIn(
+                    "nb_frames", read(self.path, "-show_streams")["streams"][0]
+                )
+                info = metadata(self.path, prepare_upload=True)
+                self.assertEqual(info["frames"], min(seconds, 20) * 10)
+                self.path.unlink()
+
+    def test_too_short(self):
+        self.write("320x180", 0.2)
+        with self.assertRaisesRegex(ValueError, "three frames"):
+            metadata(self.path, prepare_upload=True)
 
     def test_exactly_twenty(self):
         self.write("320x180", 20)

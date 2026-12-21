@@ -6,7 +6,7 @@ import numpy as np
 from .motion_tracking import project
 
 
-def mosaic(src, transforms, size=(944, 531)):
+def mosaic(src, transforms, size=(944, 531), *, full=False):
     cap = cv.VideoCapture(str(src))
     stack = []
     for i, H in enumerate(transforms):
@@ -18,7 +18,7 @@ def mosaic(src, transforms, size=(944, 531)):
                 cv.warpPerspective(
                     f,
                     H,
-                    (size[0], round(size[1] * 300 / 531)),
+                    size if full else (size[0], round(size[1] * 300 / 531)),
                     flags=cv.INTER_LINEAR | cv.WARP_INVERSE_MAP,
                 )
             )

@@ -55,7 +55,8 @@ def run(folder):
         raise RuntimeError("Stream verification failed")
     data = json.loads((folder / "metrics.json").read_text())
     with np.load(folder / "motion.npz") as d:
-        visibility = float(1 - d["coverage"].mean())
+        visibility = float(((1 - d["coverage"]) * d["in_frame"]).mean())
+        occlusion = float(d["coverage"].mean())
         confidence = float(np.median(d["quality"][:, 1])) * visibility
     summary = stats()
     event(
@@ -65,6 +66,7 @@ def run(folder):
         confidence=confidence,
         error=data["inlier_rmse_median_px"],
         visibility=visibility,
+        occlusion=occlusion,
         peak=data["peak_occlusion"],
         method=data["method"],
         calls=data["person_calls"],

@@ -238,7 +238,7 @@ function Diagnostics({ job }) {
     ["Placement confidence¹", pct(d.confidence)],
     ["Median tracking RMS", d.error != null ? d.error.toFixed(3) + " px" : "—"],
     ["Mean visibility", pct(d.visibility)],
-    ["Mean occlusion", pct(d.visibility == null ? null : 1 - d.visibility)],
+    ["Mean occlusion", pct(d.occlusion)],
     ["Peak occlusion", pct(d.peak)],
     ["Person model calls", d.calls],
   ];
@@ -375,7 +375,7 @@ function App() {
               <Layers />
             </div>
             <strong>AdFusion</strong>
-            <span className="version">v0.3.4</span>
+            <span className="version">v0.3.5</span>
           </div>
           <div className="local flex items-center gap-2">
             <i /> Local engine
@@ -584,12 +584,31 @@ function App() {
               <p>{err || job.reason}</p>
               {state === "rejected" && (
                 <p>
-                  Try a continuous shot with a visible, textured wall. No ad was
+                  Try a continuous shot with a clear wall and stable background details. No ad was
                   inserted.
                 </p>
               )}
             </div>
           </div>
+        )}
+        {job?.surface && (
+          <details className="card diag" open={state === "rejected"}>
+            <summary className="flex items-center gap-3">
+              <Activity />Surface Discovery<ChevronDown className="ml-auto" />
+            </summary>
+            <div className="inside">
+              <div className="flex flex-wrap gap-5 mb-4 text-sm">
+                {[["#269440","Wall"],["#d44242","Excluded"],["#dbad00","Candidates"],["#176aff","Selected"]].map(([color,label])=>
+                  <span key={label} className="flex items-center gap-2"><span style={{backgroundColor:color,width:12,height:12,borderRadius:3}}/>{label}</span>)}
+              </div>
+              <a href={url(job,"surface")} target="_blank" rel="noreferrer">
+                <img src={url(job,"surface")} className="w-full rounded-xl" alt="Wall regions and candidate poster outlines on the reference frame" />
+              </a>
+              <p>Reference frame · {job.surface.planes} wall regions · {job.surface.candidates.length} sample candidates</p>
+              {Object.entries(job.surface.reasons).map(([reason,count])=>
+                <div key={reason} className="flex justify-between gap-3 mt-2 text-sm"><span>{reason}</span><strong>{count.toLocaleString()}</strong></div>)}
+            </div>
+          </details>
         )}
         <Diagnostics job={job} />
         <footer className="flex justify-between gap-4 flex-wrap">
