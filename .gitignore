@@ -30,3 +30,9 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+.env
+*.mp4
+.ruff_cache/
+*.npz
+/input/
