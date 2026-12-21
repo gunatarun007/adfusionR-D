@@ -1,14 +1,81 @@
-# AdFusion R&D
+# AdFusion R&D · V0.3.5
 
-AdFusion explores placing advertising on physical surfaces in creator video while preserving the original performance. This Windows research build places one opaque poster on a simple wall in a single locked shot or a moderate pan. It runs locally on CPU with no account, GPU weights or network access required for compositing.
+Local Windows research software for inserting one opaque poster into a short, continuous shot of a wall. The Research Playground combines automatic placement, camera tracking, foreground occlusion and perspective estimation. Review every render. This is experimental software.
+
+**Research use only.** The wall model carries [NVIDIA restrictions](licenses/SegFormer.txt). Review [model licenses and third-party credits](THIRD_PARTY.md) before setup. Video, artwork and inference stay on the machine in the Playground. No account or paid API is required.
+
+## Install and launch
+
+Use Windows x64, PowerShell, Python 3.11+, uv and Node.js 22.12+ with npm. The isolated ONNX environment uses Python 3.13. Allow internet access for the initial package and model downloads. Run these commands from a fresh terminal.
+
+~~~powershell
+git clone https://github.com/gunatarun007/adfusionR-D.git
+cd adfusionR-D
+git switch --detach v0.3.5
+~~~
+
+~~~powershell
+uv venv --python 3.13 .venv
+uv pip install --python .venv/Scripts/python.exe ".[playground]"
+npm.cmd --prefix playground ci --ignore-scripts
+npm.cmd --prefix playground run build
+New-Item -ItemType Directory -Force models
+uv venv --python 3.13 models/runtime
+uv pip install --target models/dml --python models/runtime/Scripts/python.exe --no-deps onnxruntime-directml==1.22.0
+curl.exe -fL https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx -o models/depth.onnx
+uv pip install --python models/runtime/Scripts/python.exe onnxruntime==1.22.1 numpy==2.2.6
+curl.exe -fL https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512/resolve/main/onnx/model.onnx -o models/wall.onnx
+curl.exe -fL https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/human_segmentation_pphumanseg/human_segmentation_pphumanseg_2023mar.onnx -o models/person.onnx
+curl.exe -fL https://raw.githubusercontent.com/opencv/opencv_zoo/main/models/human_segmentation_pphumanseg/LICENSE -o models/LICENSE
+.\start.cmd
+~~~
+
+After setup, double-click **start.cmd** or run `.\start.cmd`. Keep the console open and go to [localhost](http://127.0.0.1:17334/). The UI is a Vite production build served by FastAPI. Rebuild it after frontend edits. The server is designed for one local user and has no authentication. Keep it on loopback.
+
+## Test a shot
+
+1. Drop an upright H.264 MP4. Use constant frame rate, square pixels, even dimensions, 8-bit 4:2:0 and optional AAC audio. Both dimensions must be at least 160 pixels. The longer side can be up to 1366 and the shorter up to 720. FFprobe checks the streams. Longer uploads use the first 20 seconds. Native portrait and landscape retain their aspect and resolution.
+2. Keep ALTO or upload an opaque PNG or JPEG. Choose **Generate**. A rejection means the engine could not establish a safe placement.
+3. Compare the synchronized players. Inspect tracking, segmentation, **Surface Discovery**, **Wall geometry** and **Technical diagnostics**. Review crossings, cuts and wall alignment at full size.
+4. Download before **Reset**. Reset removes that job. Abandoned runs can remain in `playground/.runs`. See the [Playground guide](playground/README.md) for storage, formats, verification and test commands.
+
+## How placement works
+
+| Stage | Implementation |
+|---|---|
+| Ingest | React and Tailwind send local files to FastAPI. FFprobe and FFmpeg inspect and trim the clip. A worker reports actual processing stages. |
+| Registration | Reference-frame matching and robust patch checks recover motion. Persistent full-frame anchors validate static, translation, similarity, affine and projective alternatives on low-texture scenes. |
+| Discovery | SegFormer wall evidence across sampled frames, tracked background reconstruction and obstacle boundaries guide the full-frame search. Ranking considers geometry, tracking, size, cropping and foreground interference. |
+| Perspective | Depth Anything V2 Small gives relative inverse depth. Robust plane fits, structural lines, vanishing directions and supported corners constrain the orientation. Project the physical artwork ratio once and transport that quadrilateral with the camera track. Low confidence retains the earlier proposal. |
+| Render | Motion-compensated masks, local PPHumanSeg refinement, stable lighting, antialiased projection and continuous shutter integration preserve foreground and temporal continuity. |
+| Verify | Compare output dimensions, decoded frame count, rate and AAC packet digest against the prepared clip. |
+
+The Playground enables the adaptive path. Earlier command-line experiments below use their original placement rules for reproducibility.
+
+## V0.3.5 evidence and limits
+
+| Release check | Observed |
+|---|---|
+| Automated suite | 47 passed using python -m unittest discover -v |
+| Windows Chrome | 11 inputs including oversize rejection, portrait, low resolution, exact limit and longer upload. Playback, diagnostics, downloads and reset passed. |
+| Legacy locked and motion tests | 12 video files matched stored hashes |
+| [30 normalized clips](research/v035/regression.csv) | 5 of 7 eligible rendered. P01 and P05 declined. All 23 unsuitable clips rejected. All decisions and five render hashes matched the preceding adaptive build. |
+| [Analytic](research/v035/controls.json) and [RGB](research/v035/learned.json) geometry | 21 analytic configurations and 7 depth-model cases via python geometry_check.py output/geometry |
+
+The 30-clip replay used the manifest-verified originals normalized by benchmark.py. For each saved v03/<id>/motion_original.mp4 call adfusion.motion.process with ALTO, a fresh output directory, model robust, models/person.onnx and playground=True. Compare against the CSV on the same environment. Encoder or library changes can change hashes. The historical CLI benchmark below exercises a different path.
+
+The podcast and workspace both completed 500 frames at 25 fps in Chrome. The podcast changed with moderate geometry confidence. The workspace stayed byte-identical to the previous renderer. Depth inference on an RTX 4050 Laptop GPU took 0.99–1.09 seconds per clip with about 413 MB peak depth-helper working set. This excludes the other processes and GPU allocations.
+
+In seven analytic controls with matched focal length, mean physical aspect error fell from 6.32% to 0.018%. In seven synthetic RGB tests with ideal wall masks the mean normal error was 3.75°. A noisy 20° example retained a flat poster. Unknown intrinsics, a level-camera and perpendicular-wall assumption for corner fits, and relative depth limit accuracy. Confidence describes cue agreement. It cannot certify a real-world angle.
+
+A single transform cannot resolve strong parallax or cuts. Blank walls without stationary anchors, severe cropping, prolonged obstruction and clutter can cause rejection. Curtains or decorations can be mistaken for walls. Hair, rapid movement and moving objects can still create mask errors. The five rendered benchmark clips are a small sample. Reused scenes and synthetic controls do not establish generalization or commercial readiness.
+
+## Earlier experiments and reproduction notes
+
 
 ![Original above, fictional ALTO poster on the rear wall below](research/demo.jpg)
 
 Adapted from [Wheelchair basketball 3](https://commons.wikimedia.org/wiki/File:Wheelchair_basketball_3.webm) by Splash tv, 2014. Trimmed, transcoded and composited with fictional ALTO artwork. This still and adapted footage are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). No endorsement is implied. See the [motion report](research/report.md) and [measured results](research/metrics.json).
-
-## V0.3.3 | Local research playground
-
-Run `.\start.cmd` on the configured Windows laptop. See the [playground guide](playground/README.md) for formats, native portrait support, diagnostics, storage and fresh setup. The four downloaded regression videos matched V0.3.2 byte for byte. A separate custom JPEG test rendered a 304 × 540 portrait crop. The branch remains local for manual review.
 
 ## V0.3.2 | Optional foreground refinement
 
@@ -88,7 +155,7 @@ Expand-Archive ../baseline.zip ../baseline
 Controls use the earlier clean V0.1 primary demo. Review annotations and sparse mask samples apply only to these renders. Recheck them if pixels change. Future tuning needs new held-out sources. All results below this section describe the original demos.
 
 
-## Windows quick start
+## Historical CLI setup
 
 Use PowerShell from the checkout root. Python 3.11+ is required. Tested with Python 3.15.2, OpenCV headless 4.14.0.94, NumPy 2.5.5, imageio-ffmpeg 0.8.2 and psutil 7.2.2. FFmpeg comes from imageio-ffmpeg.
 
@@ -155,4 +222,4 @@ Only the locked path accepts --meta. Install the extra with pip install -e ".[me
 
 ## Historical experiments
 
-The original GroundingDINO and SAM2 GPU code and its exact dependencies remain accessible at [9418b19](https://github.com/gunatarun007/adfusionR-D/tree/9418b192fde5eaab600dc4d730d0315bab1a9796). Use git show 9418b19:adfusion/pipeline/detect_objects.py or git show 9418b19:adfusion/pipeline/track_objects.py for the reusable detection and propagation logic. The vendored trees, RunPod setup, synthetic QA and mock depth and reconstruction stages are outside the active build. Historical SAM notes remain in research. No model checkpoint is needed for either local path.
+The original GroundingDINO and SAM2 GPU code and its exact dependencies remain accessible at [9418b19](https://github.com/gunatarun007/adfusionR-D/tree/9418b192fde5eaab600dc4d730d0315bab1a9796). Use git show 9418b19:adfusion/pipeline/detect_objects.py or git show 9418b19:adfusion/pipeline/track_objects.py for the reusable detection and propagation logic. The vendored trees, RunPod setup, synthetic QA and mock depth and reconstruction stages are outside the active build. Historical SAM notes remain in research. The current Playground requires the three ONNX models above.

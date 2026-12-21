@@ -1,6 +1,6 @@
 # Local research playground · V0.3.5
 
-From the Windows repository root run `.\start.cmd` or double-click start.cmd. The installed workspace has already been set up. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17334](http://127.0.0.1:17334/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17334](http://127.0.0.1:17334/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
 
 ## Run a test
 
@@ -20,11 +20,11 @@ The placement confidence display is a heuristic, median tracking consensus multi
 
 ## Setup in a fresh Windows checkout only
 
-Install Node.js with npm, Python 3.11+ and uv. Restore the local OpenCV Zoo March 2023 PPHumanSeg ONNX in models/person.onnx. Retain its Apache 2.0 license. The engine checks the model digest. The original workspace already has these files. For a fresh install the commands below fetch packages and the public model, without sending footage anywhere.
+Install Node.js 22.12+ with npm, Python and uv. Read the [model licenses](../THIRD_PARTY.md) first. For a fresh install the commands below fetch packages and three public models, without sending footage anywhere.
 
 ~~~powershell
-uv venv .venv
-uv pip install --python .venv/Scripts/python.exe ".[playground,dev]"
+uv venv --python 3.13 .venv
+uv pip install --python .venv/Scripts/python.exe ".[playground]"
 npm.cmd --prefix playground ci --ignore-scripts
 npm.cmd --prefix playground run build
 New-Item -ItemType Directory -Force models

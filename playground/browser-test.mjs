@@ -113,11 +113,11 @@ try {
       await p.waitForFunction(() => !!document.fullscreenElement);
       await btn("Fullscreen").click();
       await p.waitForFunction(() => !document.fullscreenElement);
-      await p.locator("summary").click();
+      await p.locator("summary").filter({ hasText: "Technical diagnostics" }).click();
       await p.waitForTimeout(300);
       await capture("result33" + key);
       for (const kind of ["tracking", "mask", "result"]) {
-        await p.locator("select").selectOption(kind);
+        await p.getByLabel("Processed view").selectOption(kind);
         await p.waitForFunction((k) => {
           const v = document.querySelectorAll("video")[1];
           return v?.currentSrc.endsWith(k) && v.readyState >= 2;
@@ -133,9 +133,9 @@ try {
         times,
         bytes: fs.statSync(dir + "browser-" + key + ".mp4").size,
         progress: logs,
-        metrics: await p.locator("dl").innerText(),
+        metrics: await p.locator("details").filter({ hasText: "Technical diagnostics" }).locator("dl").innerText(),
       });
-      await p.locator("summary").click();
+      await p.locator("summary").filter({ hasText: "Technical diagnostics" }).click();
     }
     const [del] = await Promise.all([
       p.waitForResponse((r) => r.request().method() === "DELETE"),
