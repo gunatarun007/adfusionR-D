@@ -1,3 +1,5 @@
+> Historical SAM research, excluded from the active pipeline.
+
 # SAM 3 Technical Integration Research
 
 This document outlines the official specifications, APIs, and pipeline mapping details for integrating Meta's **Segment Anything Model 3 (SAM 3)** into the AdFusion Virtual Product Placement (VPP) pipeline.
@@ -69,9 +71,9 @@ inference_state = processor.set_image(image)
 
 # 3. Predict coordinates using a text query
 output = processor.set_text_prompt(state=inference_state, prompt="cup")
-masks = output["masks"]     # Binary mask arrays
-boxes = output["boxes"]     # Bounding boxes [x1, y1, x2, y2]
-scores = output["scores"]   # Confidence scores
+masks = output["masks"]  # Binary mask arrays
+boxes = output["boxes"]  # Bounding boxes [x1, y1, x2, y2]
+scores = output["scores"]  # Confidence scores
 ```
 
 ### B. Video Tracking API
@@ -92,7 +94,9 @@ inference_state = predictor.init_video_session(video_path="input/demo.mp4")
 predictor.add_text_prompt(inference_state, frame_idx=0, text="cup", obj_id=1)
 
 # 4. Propagate tracking through all video frames
-for frame_idx, object_ids, masks in predictor.propagate_in_video_iterator(inference_state):
+for frame_idx, object_ids, masks in predictor.propagate_in_video_iterator(
+    inference_state
+):
     # Retrieve binary masks and object tracks per frame
     frame_mask = masks[0]
 ```

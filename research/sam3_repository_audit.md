@@ -1,3 +1,5 @@
+> Historical SAM research, excluded from the active pipeline.
+
 # SAM 3 Repository Audit Document
 
 This document presents a technical audit of the official Meta **Segment Anything Model 3 (SAM 3)** repository based on a local inspection of the cloned codebase [1].

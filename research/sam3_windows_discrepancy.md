@@ -1,3 +1,5 @@
+> Historical SAM research, excluded from the active pipeline.
+
 # SAM 3 Windows Import Discrepancy Report
 
 During the validation of the official Meta `sam3` package imports, a critical dependency conflict was discovered that prevents loading the package on Windows systems.
@@ -12,15 +14,15 @@ While the repository's `pyproject.toml` lists standard cross-platform libraries 
 ```
 Traceback (most recent call last):
   File "<string>", line 1, in <module>
-  File "C:\Users\tarun\OneDrive\Desktop\adfusionR&D\sam3\sam3\model_builder.py", line 40, in <module>
+  File "<project>\sam3\sam3\model_builder.py", line 40, in <module>
     from sam3.model.sam1_task_predictor import SAM3InteractiveImagePredictor
-  File "C:\Users\tarun\OneDrive\Desktop\adfusionR&D\sam3\sam3\model\sam1_task_predictor.py", line 16, in <module>
+  File "<project>\sam3\sam3\model\sam1_task_predictor.py", line 16, in <module>
     from sam3.model.sam3_tracker_base import Sam3TrackerBase
-  File "C:\Users\tarun\OneDrive\Desktop\adfusionR&D\sam3\sam3\model\sam3_tracker_base.py", line 10, in <module>
+  File "<project>\sam3\sam3\model\sam3_tracker_base.py", line 10, in <module>
     from sam3.model.sam3_tracker_utils import get_1d_sine_pe, select_closest_cond_frames
-  File "C:\Users\tarun\OneDrive\Desktop\adfusionR&D\sam3\sam3\model\sam3_tracker_utils.py", line 9, in <module>
+  File "<project>\sam3\sam3\model\sam3_tracker_utils.py", line 9, in <module>
     from sam3.model.edt import edt_triton
-  File "C:\Users\tarun\OneDrive\Desktop\adfusionR&D\sam3\sam3\model\edt.py", line 8, in <module>
+  File "<project>\sam3\sam3\model\edt.py", line 8, in <module>
     import triton
 ModuleNotFoundError: No module named 'triton'
 ```
@@ -51,6 +53,7 @@ We can edit the official repository code locally to handle the `triton` import g
 try:
     import triton
     import triton.language as tl
+
     HAS_TRITON = True
 except ImportError:
     HAS_TRITON = False
