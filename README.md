@@ -6,6 +6,41 @@ AdFusion explores placing advertising on physical surfaces in creator video whil
 
 Adapted from [Wheelchair basketball 3](https://commons.wikimedia.org/wiki/File:Wheelchair_basketball_3.webm) by Splash tv, 2014. Trimmed, transcoded and composited with fictional ALTO artwork. This still and adapted footage are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). No endorsement is implied. See the [motion report](research/report.md) and [measured results](research/metrics.json).
 
+## V0.3 stress test · experimental
+
+The default paths still reproduce the V0.1 and V0.2 demos. To try the opt-in CPU pipeline after setup, run `python -m adfusion.motion input/game.mp4 alto.png output/experimental --model robust`. It can reject a shot. Treat any render as a candidate for review.
+
+On 30 clips the new mode placed correctly on 4 of 7 eligible shots and declined all 23 unsuitable ones. The held-out comparison tied at 1 of 3 eligible and 9 of 9 correct declines. Keep the default unchanged. See the [report](research/v03/stress_test_report.md), [results](research/v03/benchmark_results.csv) and [sources](research/v03/credits.md).
+
+The robust path checks the reference homography for distortion, retries constrained registration, screens the background for chromatic boundaries and sky, and adapts illumination before foreground comparison. Weakly textured walls and narrow panels remain difficult. Scripts below operate offline once the clips are available.
+
+### Replay on Windows
+
+Run from a Git checkout after the quick start. Use a new results directory because the runner skips finished clips. Supply the 30 distributed excerpts under originals or run the optional download step. Download availability and bit-exact encoding depend on the host, source revisions, CPU and FFmpeg build. A mismatch stops the run. The archived baseline needs this repository's Git history.
+
+~~~powershell
+$root = "../replay03"
+New-Item -ItemType Directory $root
+Copy-Item research/v03/benchmark_manifest.json,research/v03/reviews.json,research/v03/selections.json $root
+git archive -o ../baseline.zip 1b575e9747a488bd1cf52d750f53e82756f134c7 adfusion alto.png
+Expand-Archive ../baseline.zip ../baseline
+& $py excerpts.py $root
+& $py benchmark.py $root v02 all --source ../baseline
+& $py diagnostics.py $root v02
+& $py benchmark.py $root v03 development
+& $py benchmark.py $root v03 heldout
+& $py diagnostics.py $root v03
+& $py audit_points.py $root
+& $py summarize.py $root
+& $py reels.py $root
+& $py endurance.py $root
+& $py controls.py ../outputs/original.mp4 ../transform.mp4
+& $py -m unittest
+~~~
+
+Controls use the earlier clean V0.1 primary demo. Review annotations and sparse mask samples apply only to these renders. Recheck them if pixels change. Future tuning needs new held-out sources. All results below this section describe the original demos.
+
+
 ## Windows quick start
 
 Use PowerShell from the checkout root. Python 3.11+ is required. Tested with Python 3.15.2, OpenCV headless 4.14.0.94, NumPy 2.5.5, imageio-ffmpeg 0.8.2 and psutil 7.2.2. FFmpeg comes from imageio-ffmpeg.
