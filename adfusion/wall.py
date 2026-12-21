@@ -35,7 +35,7 @@ def mosaic(src, transforms):
     return base, wall, loss, edges
 
 
-def choose(wall, loss, edges, aspect, transforms):
+def choose(wall, loss, edges, aspect, transforms, robust=False):
     def area(img):
         s = cv.integral(img.astype("float32"), sdepth=cv.CV_64F)
         return lambda x, y, w, h: (
@@ -52,13 +52,21 @@ def choose(wall, loss, edges, aspect, transforms):
     ]
     slope = float(np.median(slopes)) if slopes else 0.0
     options = []
-    for h in range(72, 145, 4):
+    for h in range(56 if robust else 72, 145, 4):
+        if robust and h < 80 and len(slopes) < 2:
+            continue
         w = round(h * aspect)
         for y in range(24, 278 - h, 4):
             for x in range(16, 928 - w, 4):
                 c = valid(x - 3, y - 3, w + 6, h + 6)
                 if c < 0.992:
                     continue
+                if robust:
+                    # Keep a safety margin around cloth folds, sky boundaries and edges.
+                    if valid(x - 10, y - 8, w + 20, h + 16) < 0.90:
+                        continue
+                    if y < 48 and valid(x, 0, w, y) > 0.88:
+                        continue
                 loss_rate = cost(x, y, w, h)
                 if loss_rate > 0.14:
                     continue

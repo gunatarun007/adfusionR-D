@@ -52,9 +52,24 @@ def process(src, artfile, out, model="projective"):
     art = cv.imread(str(artfile))
     if art is None:
         raise ValueError("Unreadable artwork")
-    matrices, quality, support, recovered = track(src, model)
+    method = model
+    if model == "robust":
+        from .robust import register, screen
+
+        (matrices, quality, support, recovered), method = register(src)
+    else:
+        matrices, quality, support, recovered = track(src, model)
     base, wall, loss, edges = mosaic(src, matrices)
-    q, quads, rank = choose(wall, loss, edges, art.shape[1] / art.shape[0], matrices)
+    if model == "robust":
+        wall = screen(base, wall, loss)
+    q, quads, rank = choose(
+        wall,
+        loss,
+        edges,
+        art.shape[1] / art.shape[0],
+        matrices,
+        robust=model == "robust",
+    )
     scale = W / 944
     quads *= scale
     # Preserve genuine acceleration. Reject trajectories with implausible impulses.
@@ -72,6 +87,7 @@ def process(src, artfile, out, model="projective"):
         shutil.copyfile(src, file)
     writers = {}
     coverage = []
+    drift = np.zeros(3, dtype=np.float32)
     outside = protected = 0
     try:
         for name in ("adfusion_output", "tracking_preview", "segmentation_preview"):
@@ -90,9 +106,18 @@ def process(src, artfile, out, model="projective"):
             b = cv.warpPerspective(
                 base, warp, (u - x, z - y), borderMode=cv.BORDER_REPLICATE
             )
+            if model == "robust":
+                # Follow slow ambient shifts, with a small bound against occlusion bias.
+                diff = patch[::4, ::4].astype("float32") - b[::4, ::4]
+                offset = np.median(diff, axis=(0, 1)).clip(-8, 8)
+                drift = offset if i == 0 else 0.8 * drift + 0.2 * offset
+                b = np.clip(b.astype("float32") + drift, 0, 255).astype("uint8")
             alpha = matte(patch, b)
             # Light paint is brighter than the gray panel behind it.
             paper = np.clip(b.astype("float32") * 1.36, 0, 242)
+            if model == "robust":
+                gain = np.interp(b.mean(), [70, 165, 230], [1.36, 1.13, 1.0])
+                paper = np.minimum(242.0, b.astype("float32") * float(gain))
             layer = layers(art, quad - np.float32([x, y]), paper)
             # Match finite exposure during faster pans, without filtering positions.
             delta = (quads[min(i + 1, N - 1)] - quads[max(0, i - 1)]).mean(0) / 2
@@ -203,6 +228,7 @@ def process(src, artfile, out, model="projective"):
     )
     data = {
         "model": model,
+        "method": method,
         "frames": N,
         "rate": rate,
         "dimensions": [W, H],
@@ -232,7 +258,7 @@ if __name__ == "__main__":
     for arg in ("src", "art", "out"):
         parser.add_argument(arg, type=Path)
     parser.add_argument(
-        "--model", choices=["projective", "similarity"], default="projective"
+        "--model", choices=["projective", "similarity", "robust"], default="projective"
     )
     args = parser.parse_args()
     process(args.src, args.art, args.out, args.model)
