@@ -29,6 +29,8 @@ npm.cmd --prefix playground ci --ignore-scripts
 npm.cmd --prefix playground run build
 New-Item -ItemType Directory -Force models
 uv venv --python 3.13 models/runtime
+uv pip install --target models/dml --python models/runtime/Scripts/python.exe --no-deps onnxruntime-directml==1.22.0
+curl.exe -fL https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx -o models/depth.onnx
 uv pip install --python models/runtime/Scripts/python.exe onnxruntime==1.22.1 numpy==2.2.6
 curl.exe -fL https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512/resolve/main/onnx/model.onnx -o models/wall.onnx
 curl.exe -fL https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/human_segmentation_pphumanseg/human_segmentation_pphumanseg_2023mar.onnx -o models/person.onnx
@@ -47,6 +49,14 @@ Seven sampled frames (fewer on very short clips) run locally through [SegFormer 
 Registration compares motion against the initial frame. If primary tracking fails or only patch matching succeeds, persistent full-frame anchors validate static, translation, similarity, affine and projective motion. Screen space regions separated by perceptual edges are plane hypotheses. With consistent trim lines, intersecting their extensions gives an estimate of perspective. A single global camera transform cannot resolve independent parallax. Partial clipping is supported if at least 12% remains in every frame and average in-frame area is at least 78%. Visibility includes cropping. Occlusion measures foreground within the visible artwork.
 
 The system can reject a blank shot without anchors, heavy texture, cuts, narrow gaps, prolonged obstruction or weak surface evidence. Semantic predictions can confuse hanging fabric, lighting or existing decorations with walls. Review every placement. The prior research CLI remains available with its original placement policy.
+
+## Wall geometry
+
+After Generate, expand Wall geometry and select a reference view. Depth is relative inverse depth. Wall planes are semantic regions with fits. Numbers identify groups. Orientation arrows show the projected direction of outward normals where supported. Perspective grid extends the artwork homography. Final quadrilateral numbers the corners. Geometry confidence shows cue agreement, camera assumptions and sensitivity in analysis-grid pixels.
+
+The renderer estimates a single reference geometry from the first frame and its mirror. Tracked wall evidence from across the shot determines which pixels participate. Robust inverse-depth fits are compared with wall trim, vanishing directions and vertical creases. A two-plane fit assumes a level camera and perpendicular walls. The camera model assumes a centered principal point with square pixels. In the absence of reliable orthogonal vanishing points the focal prior is the longer frame dimension. No metric distance is recovered. Sensitivity holds the normal fixed and tries 0.78× and 1.28× the focal estimate. Poorly constrained scenes retain the earlier placement. The actual print is projected once and then transported using the existing camera track.
+
+[Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) and this [ONNX export](https://huggingface.co/onnx-community/depth-anything-v2-small) are listed under Apache 2.0. The verified SHA-256 is afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c. Weights stay local and are excluded from the source archive. DirectML uses the NVIDIA adapter discovered through DXGI. CPU inference is the fallback. Previous model terms, including SegFormer, still apply.
 
 ## Browser verification
 

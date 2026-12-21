@@ -324,11 +324,7 @@ def discover(
             shown.append(q)
         if best is not None and score < best[2]["score"] and len(shown) >= 5:
             break
-        projected = oblique(q, lines, stable)
-        adjusted = not np.array_equal(projected, q)
-        if adjusted:
-            q = projected
-        track = trajectory(q, matrices) if idx or adjusted else legacy[1]
+        track = trajectory(q, matrices) if idx else legacy[1]
         views = visible(track, (w, h))
         if views.min() < 0.12 or views.mean() < 0.78:
             reasons["Too little of the print remains in frame"] += 1
@@ -352,8 +348,7 @@ def discover(
                     "plane": int(idx),
                     "tracking": reliability,
                     "visible": float(views.mean()),
-                    "legacy": not idx and not adjusted,
-                    "oblique": adjusted,
+                    "legacy": not idx,
                 },
             )
     if not planes:

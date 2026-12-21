@@ -154,6 +154,25 @@ def process(
         (q, quads, rank), wall = discover(
             out, info, base, loss, matrices, quality, aspect, legacy, zone
         )
+        from .geometry import apply_geometry
+        from .surfaces import maps
+
+        report("Estimating wall orientation")
+        stable, _ = maps(info, matrices, grid)
+        q, quads, geometry = apply_geometry(
+            out, frames[0], stable, q, quads, aspect, matrices
+        )
+        rank["oblique"] = geometry["adjusted"]
+        surface = json.loads((out / "surface.json").read_text())
+        diagnostic(
+            out,
+            frames[0],
+            wall,
+            [np.float32(c) for c in surface["candidates"]],
+            q,
+            surface["reasons"],
+            surface["planes"],
+        )
         if rank["legacy"]:
             base = old_base
             wall = old

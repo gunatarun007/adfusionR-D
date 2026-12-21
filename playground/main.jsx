@@ -229,6 +229,41 @@ function Illustration() {
     </svg>
   );
 }
+function Geometry({job}) {
+  const [view,setView] = useState("grid");
+  const g=job.geometry;
+  const modes={
+    grid:["Perspective grid","The grid extends the poster edges over the selected wall."],
+    depth:["Estimated depth","Warmer colors indicate nearer surfaces. Depth is relative."],
+    planes:["Wall planes","Colors group supported wall patches. P"+g.plane+" holds the poster."],
+    orientation:["Surface orientation","Arrows show the image direction of outward normals. A dot indicates a front-facing estimate."],
+    quad:["Final quadrilateral","Corners 1–4 follow the artwork clockwise on the reference frame."],
+    confidence:["Geometry confidence",g.method]
+  };
+  return <details className="card diag">
+    <summary className="flex items-center gap-3"><Activity />Wall geometry<ChevronDown className="ml-auto" /></summary>
+    <div className="inside">
+      <div className="flex flex-wrap items-center gap-4 justify-between mb-4">
+        <select aria-label="Geometry view" className="border rounded-lg px-3 py-2" value={view} onChange={e=>setView(e.target.value)}>
+          {Object.entries(modes).map(([k,[name]])=><option key={k} value={k}>{name}</option>)}
+        </select>
+        <span className="text-sm">{g.confidence} confidence · {g.adjusted?"Perspective applied":"Original placement retained"}</span>
+      </div>
+      {view==="confidence" ? <dl>
+        {[
+          ["Orientation evidence",g.method],
+          ["Camera estimate",g.intrinsics],
+          ["Focal length in analysis pixels",g.focal_px.toFixed(1)],
+          ["Corner change under focal variation",g.focal_sensitivity_px.toFixed(1)+" px"],
+          ["Wall normal in camera coordinates",g.normal.map(n=>n.toFixed(3)).join(", ")],
+          ["Depth inference",g.runtime.adapter+" · "+g.runtime.seconds.toFixed(2)+" s"],
+          ["Peak depth process memory",Math.round(g.runtime.peak_ram_mb)+" MB"],
+        ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl> : <a href={url(job,view)} target="_blank" rel="noreferrer"><img className="w-full rounded-xl" src={url(job,view)} alt={modes[view][0]} /></a>}
+      <p>{modes[view][1]} Confidence describes agreement between cues. Camera calibration and absolute distances are unknown.</p>
+    </div>
+  </details>
+}
 function Diagnostics({ job }) {
   let d = job || {};
   const values = [
@@ -610,6 +645,7 @@ function App() {
             </div>
           </details>
         )}
+        {job?.geometry && <Geometry job={job} />}
         <Diagnostics job={job} />
         <footer className="flex justify-between gap-4 flex-wrap">
           <span>
