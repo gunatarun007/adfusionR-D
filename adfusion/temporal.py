@@ -4,11 +4,11 @@ import cv2 as cv
 import numpy as np
 
 
-def refine(src, quads, matrices, quality, scale):
+def refine(src, quads, matrices, quality, scale, size=(944, 531)):
     # Remove fast *residuals* against wall features, never filter camera positions.
     if np.ptp(quads.mean(1), axis=0).max() < scale:
         return quads.copy()
-    ring = np.zeros((531, 944), np.uint8)
+    ring = np.zeros(size[::-1], np.uint8)
     cv.fillConvexPoly(ring, np.int32(quads[0] / scale), 255)
     ring = cv.dilate(ring, None, iterations=48) - cv.dilate(ring, None, iterations=10)
     errors = np.zeros((len(quads), 2))
@@ -20,7 +20,7 @@ def refine(src, quads, matrices, quality, scale):
             if not ok:
                 raise ValueError("Short input")
             gray = cv.cvtColor(
-                cv.resize(b, (944, 531), interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY
+                cv.resize(b, size, interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY
             )
             if not i:
                 ref = gray
@@ -65,7 +65,7 @@ def refine(src, quads, matrices, quality, scale):
     adjust[0] = 0
     corrected = quads + np.float32(adjust[:, None, :])
     safe = np.all(
-        (corrected >= 12) & (corrected < [944 * scale - 12, 531 * scale - 12])
+        (corrected >= 12) & (corrected < [size[0] * scale - 12, size[1] * scale - 12])
     )
     return corrected if safe else quads.copy()
 

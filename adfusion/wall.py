@@ -6,17 +6,20 @@ import numpy as np
 from .motion_tracking import project
 
 
-def mosaic(src, transforms):
+def mosaic(src, transforms, size=(944, 531)):
     cap = cv.VideoCapture(str(src))
     stack = []
     for i, H in enumerate(transforms):
         if not cap.grab():
             raise ValueError("Incomplete source")
         if i % max(1, len(transforms) // 31) == 0:
-            f = cv.resize(cap.retrieve()[1], (944, 531), interpolation=cv.INTER_AREA)
+            f = cv.resize(cap.retrieve()[1], size, interpolation=cv.INTER_AREA)
             stack.append(
                 cv.warpPerspective(
-                    f, H, (944, 300), flags=cv.INTER_LINEAR | cv.WARP_INVERSE_MAP
+                    f,
+                    H,
+                    (size[0], round(size[1] * 300 / 531)),
+                    flags=cv.INTER_LINEAR | cv.WARP_INVERSE_MAP,
                 )
             )
     cap.release()
@@ -35,7 +38,7 @@ def mosaic(src, transforms):
     return base, wall, loss, edges
 
 
-def choose(wall, loss, edges, aspect, transforms, robust=False):
+def choose(wall, loss, edges, aspect, transforms, robust=False, size=(944, 531)):
     def area(img):
         s = cv.integral(img.astype("float32"), sdepth=cv.CV_64F)
         return lambda x, y, w, h: (
@@ -56,8 +59,8 @@ def choose(wall, loss, edges, aspect, transforms, robust=False):
         if robust and h < 80 and len(slopes) < 2:
             continue
         w = round(h * aspect)
-        for y in range(24, 278 - h, 4):
-            for x in range(16, 928 - w, 4):
+        for y in range(24, wall.shape[0] - 22 - h, 4):
+            for x in range(16, wall.shape[1] - 16 - w, 4):
                 c = valid(x - 3, y - 3, w + 6, h + 6)
                 if c < 0.992:
                     continue
@@ -77,7 +80,7 @@ def choose(wall, loss, edges, aspect, transforms, robust=False):
             [[x, y], [x + w, y + w * slope], [x + w, y + h + w * slope], [x, y + h]]
         )
         track = np.array([project(quad, H) for H in transforms])
-        if np.all((track > 12) & (track < [932, 519])):
+        if np.all((track > 12) & (track < [size[0] - 12, size[1] - 12])):
             return (
                 quad,
                 track,

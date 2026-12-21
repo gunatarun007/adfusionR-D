@@ -31,7 +31,21 @@ def matte(frame, base):
     return cv.GaussianBlur(mask.astype("float32"), (7, 7), 1.25)
 
 
-def process(src, artfile, out, model="projective", person_model=None):
+def process(
+    src,
+    artfile,
+    out,
+    model="projective",
+    person_model=None,
+    *,
+    playground=False,
+    progress=None,
+    source_rate=None,
+):
+    def report(stage, n=0, total=0):
+        if progress:
+            progress(stage, n, total)
+
     start = time.perf_counter()
     hybrid = None
     if person_model is not None:
@@ -54,9 +68,12 @@ def process(src, artfile, out, model="projective", person_model=None):
         raise ValueError("Output would overwrite source")
     v = cv.VideoCapture(str(src))
     W, H, N = [int(v.get(i)) for i in (3, 4, 7)]
-    if N < 2 or W * 9 != H * 16 or W < 944 or W % 2 or H % 2 or v.get(5) <= 0:
+    standard = W * 9 == H * 16 and W >= 944
+    if N < 2 or (not standard and not playground) or W % 2 or H % 2 or v.get(5) <= 0:
         raise ValueError("Expected 16:9 CFR clip with even dimensions")
-    rate = str(Fraction(v.get(5)).limit_denominator(100000))
+    grid = (944, 531) if standard else (W, H)
+    preview_size = (W, H) if playground else (960, 540)
+    rate = source_rate or str(Fraction(v.get(5)).limit_denominator(100000))
     art = cv.imread(str(artfile))
     if art is None:
         raise ValueError("Unreadable artwork")
@@ -64,12 +81,14 @@ def process(src, artfile, out, model="projective", person_model=None):
     if model == "robust":
         from .robust import register, screen
 
-        (matrices, quality, support, recovered), method = register(src)
+        (matrices, quality, support, recovered), method = register(src, grid, progress)
     else:
-        matrices, quality, support, recovered = track(src, model)
-    base, wall, loss, edges = mosaic(src, matrices)
+        matrices, quality, support, recovered = track(src, model, size=grid)
+    report("Reconstructing the wall")
+    base, wall, loss, edges = mosaic(src, matrices, grid)
     if model == "robust":
         wall = screen(base, wall, loss)
+    report("Finding a clear surface")
     q, quads, rank = choose(
         wall,
         loss,
@@ -77,15 +96,16 @@ def process(src, artfile, out, model="projective", person_model=None):
         art.shape[1] / art.shape[0],
         matrices,
         robust=model == "robust",
+        size=grid,
     )
-    scale = W / 944
+    scale = W / grid[0]
     quads *= scale
     raw_quads = quads.copy()
     temporal = model == "robust"
     if temporal:
         from .temporal import Print, refine
 
-        quads = refine(src, quads, matrices, quality, scale)
+        quads = refine(src, quads, matrices, quality, scale, grid)
         printer = Print(art, quads)
     # Preserve genuine acceleration. Reject trajectories with implausible impulses.
     if N < 3 or src.suffix.lower() != ".mp4":
@@ -105,7 +125,7 @@ def process(src, artfile, out, model="projective", person_model=None):
     outside = protected = 0
     try:
         for name in ("adfusion_output", "tracking_preview", "segmentation_preview"):
-            size = (W, H) if name == "adfusion_output" else (960, 540)
+            size = (W, H) if name == "adfusion_output" else preview_size
             writers[name] = encoder(
                 out / ("motion_" + name + ".mp4"),
                 size,
@@ -114,6 +134,8 @@ def process(src, artfile, out, model="projective", person_model=None):
                 crf=9 if temporal and name == "adfusion_output" else 15,
             )
         for i, (M, quad) in enumerate(zip(matrices, quads, strict=True)):
+            if i % 3 == 0:
+                report("Rendering frames", i, N)
             ok, orig = v.read()
             if not ok:
                 raise ValueError("Video decode failed")
@@ -162,46 +184,52 @@ def process(src, artfile, out, model="projective", person_model=None):
                 cv.imwrite(
                     str(out / "motion_before_after.png"), np.vstack([orig, frame])
                 )
-            preview = cv.resize(frame, (960, 540), interpolation=cv.INTER_AREA)
-            cv.polylines(preview, [np.int32(quad * 960 / W)], True, (40, 235, 255), 2)
+            preview = cv.resize(frame, preview_size, interpolation=cv.INTER_AREA)
+            cv.polylines(
+                preview, [np.int32(quad * preview_size[0] / W)], True, (40, 235, 255), 2
+            )
             for point in support[i][::4]:
                 cv.circle(
-                    preview, tuple(np.int32(point * 960 / 944)), 2, (90, 245, 110), -1
+                    preview,
+                    tuple(np.int32(point * preview_size[0] / grid[0])),
+                    2,
+                    (90, 245, 110),
+                    -1,
                 )
             cv.putText(
                 preview,
                 f"{i:03}   {quality[i, 0]:.0f} inliers    RMS {quality[i, 2] * scale:.2f} px",
-                (22, 514),
+                (12, preview_size[1] - 22) if playground else (22, 514),
                 0,
                 0.65,
                 (255, 255, 255),
                 2,
             )
             writers["tracking_preview"].stdin.write(preview.tobytes())
-            preview = cv.resize(orig, (944, 531))
+            preview = cv.resize(orig, grid)
             valid = (
                 cv.warpPerspective(
-                    wall.astype("uint8"), M, (944, 531), flags=cv.INTER_NEAREST
+                    wall.astype("uint8"), M, grid, flags=cv.INTER_NEAREST
                 )
                 > 0
             )
             preview[valid] = preview[valid] * 0.64 + np.array([80, 222, 80]) * 0.36
             marked = np.zeros(orig.shape[:2], dtype=np.uint8)
             marked[roi][alpha > 0.5] = 255
-            marked = cv.resize(marked, (944, 531), interpolation=cv.INTER_NEAREST)
+            marked = cv.resize(marked, grid, interpolation=cv.INTER_NEAREST)
             preview[marked > 0] = (40, 60, 255)
             cv.polylines(preview, [np.int32(quad / scale)], True, (50, 215, 255), 1)
             cv.putText(
                 preview,
                 "Green: likely wall    Red: foreground in edit area",
-                (24, 506),
+                (12, grid[1] - 22) if playground else (24, 506),
                 0,
                 0.65,
                 (255, 255, 255),
                 2,
             )
             writers["segmentation_preview"].stdin.write(
-                cv.resize(preview, (960, 540)).tobytes()
+                cv.resize(preview, preview_size).tobytes()
             )
     finally:
         v.release()
@@ -210,37 +238,39 @@ def process(src, artfile, out, model="projective", person_model=None):
         codes = [p.wait() for p in writers.values()]
         if any(codes):
             raise RuntimeError(codes)
+    report("Finalizing video", N, N)
     elapsed = time.perf_counter() - start
-    sp.run(
-        [
-            ff.get_ffmpeg_exe(),
-            "-y",
-            "-loglevel",
-            "error",
-            "-i",
-            str(file),
-            "-i",
-            str(out / "motion_adfusion_output.mp4"),
-            "-filter_complex",
-            "[0:v][1:v]hstack,scale=2560:720[v]",
-            "-map",
-            "[v]",
-            "-map",
-            "0:a?",
-            "-c:a",
-            "copy",
-            "-c:v",
-            "libx264",
-            "-crf",
-            "16",
-            "-preset",
-            "veryfast",
-            "-movflags",
-            "+faststart",
-            str(out / "motion_comparison.mp4"),
-        ],
-        check=True,
-    )
+    if not playground:
+        sp.run(
+            [
+                ff.get_ffmpeg_exe(),
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(file),
+                "-i",
+                str(out / "motion_adfusion_output.mp4"),
+                "-filter_complex",
+                "[0:v][1:v]hstack,scale=2560:720[v]",
+                "-map",
+                "[v]",
+                "-map",
+                "0:a?",
+                "-c:a",
+                "copy",
+                "-c:v",
+                "libx264",
+                "-crf",
+                "16",
+                "-preset",
+                "veryfast",
+                "-movflags",
+                "+faststart",
+                str(out / "motion_comparison.mp4"),
+            ],
+            check=True,
+        )
     np.savez_compressed(
         out / "motion.npz",
         quads=quads,

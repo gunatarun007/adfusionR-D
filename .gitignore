@@ -36,3 +36,7 @@ Thumbs.db
 .ruff_cache/
 *.npz
 /input/
+
+/playground/node_modules/
+/playground/dist/
+/playground/.runs/

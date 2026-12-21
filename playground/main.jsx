@@ -1,0 +1,601 @@
+import React, { useState, useRef, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Upload,
+  Film,
+  RotateCcw,
+  ImagePlus,
+  Check,
+  Play,
+  Pause,
+  Maximize,
+  Minimize,
+  Volume2,
+  VolumeX,
+  Download,
+  Activity,
+  ChevronDown,
+  Clock3,
+  LoaderCircle,
+  Monitor,
+  ShieldCheck,
+  TriangleAlert,
+  X,
+  ArrowRight,
+  Layers,
+  ScanLine,
+} from "lucide-react";
+import "@fontsource-variable/inter/index.css";
+import "./style.css";
+
+async function request(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw Error(
+      typeof body.detail === "string"
+        ? body.detail
+        : "Local request failed. Check the server window.",
+    );
+  return body;
+}
+const time = (s) =>
+  Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const pct = (x) => (x == null ? "—" : (x * 100).toFixed(1) + "%");
+const url = (job, kind) => "/api/media/" + job.key + "/" + kind;
+function Player({ job }) {
+  const main = useRef(),
+    other = useRef(),
+    box = useRef();
+  const [t, T] = useState(0),
+    [playing, P] = useState(false),
+    [mute, M] = useState(false),
+    [full, F] = useState(false),
+    [mode, Mode] = useState("result"),
+    [error, E] = useState("");
+  const paired = job.state === "done";
+  const dur = job.meta.duration;
+  function pause() {
+    main.current?.pause();
+    other.current?.pause();
+    P(false);
+  }
+  function seek(value) {
+    const s = Number(value);
+    T(s);
+    for (const v of [main.current, other.current])
+      if (v?.readyState) v.currentTime = s;
+  }
+  async function play() {
+    E("");
+    try {
+      if (main.current.ended) seek(0);
+      if (other.current) other.current.currentTime = main.current.currentTime;
+      await Promise.all([main.current.play(), other.current?.play()]);
+      P(true);
+    } catch {
+      pause();
+      E("Could not start playback. Retry once the clips load.");
+    }
+  }
+  useEffect(() => {
+    let id;
+    function tick() {
+      const a = main.current,
+        b = other.current;
+      if (a && !a.paused) {
+        T(a.currentTime);
+        if (b && b.readyState >= 2 && !b.seeking) {
+          const diff = a.currentTime - b.currentTime;
+          if (Math.abs(diff) > 0.075) b.currentTime = a.currentTime;
+          b.playbackRate = Math.abs(diff) > 0.02 ? 1 + diff * 0.35 : 1;
+        }
+      }
+      id = requestAnimationFrame(tick);
+    }
+    tick();
+    const fs = () => F(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", fs);
+    return () => {
+      cancelAnimationFrame(id);
+      document.removeEventListener("fullscreenchange", fs);
+    };
+  }, []);
+  const toggle = () => (playing ? pause() : play());
+  return (
+    <div ref={box} className="player">
+      <div className={"screen " + (paired ? "pair" : "")}>
+        <div>
+          <video
+            ref={main}
+            muted={mute}
+            onEnded={() => {
+              pause();
+              T(dur);
+            }}
+            onError={() =>
+              E("Playback unavailable. Use an H.264 MP4 in Chrome or Edge.")
+            }
+            src={url(job, "original")}
+            playsInline
+            onClick={toggle}
+          />
+          <span>Original</span>
+        </div>
+        {paired && (
+          <div>
+            <video
+              ref={other}
+              key={mode}
+              onLoadedMetadata={(e) =>
+                (e.target.currentTime = main.current.currentTime)
+              }
+              src={url(job, mode)}
+              muted
+              playsInline
+              onClick={toggle}
+            />
+            <select
+              aria-label="Processed view"
+              value={mode}
+              onChange={(e) => {
+                pause();
+                Mode(e.target.value);
+              }}
+            >
+              <option value="result">Processed</option>
+              <option value="tracking">Tracking</option>
+              <option value="mask">Segmentation</option>
+            </select>
+          </div>
+        )}
+      </div>
+      {error && <div role="alert">{error}</div>}
+      <div className="controls flex items-center gap-4">
+        <button aria-label={playing ? "Pause" : "Play"} onClick={toggle}>
+          {playing ? <Pause /> : <Play fill="currentColor" />}
+        </button>
+        <span>
+          {time(t)} / {time(dur)}
+        </span>
+        <input
+          aria-label="Seek"
+          type="range"
+          min="0"
+          max={dur}
+          step="0.001"
+          value={t}
+          onChange={(e) => seek(e.target.value)}
+        />
+        {job.meta.audio && (
+          <button
+            aria-label={mute ? "Unmute" : "Mute"}
+            onClick={() => M(!mute)}
+          >
+            {mute ? <VolumeX /> : <Volume2 />}
+          </button>
+        )}
+        <button
+          aria-label="Fullscreen"
+          onClick={() =>
+            full ? document.exitFullscreen() : box.current.requestFullscreen()
+          }
+        >
+          {full ? <Minimize /> : <Maximize />}
+        </button>
+      </div>
+    </div>
+  );
+}
+function Illustration() {
+  return (
+    <svg className="illu" viewBox="0 0 168 108" fill="none" aria-hidden="true">
+      <g transform="rotate(-12 80 55)">
+        <rect
+          x="31"
+          y="17"
+          width="96"
+          height="72"
+          rx="9"
+          fill="#e4e9e7"
+          stroke="#c5d1cd"
+        />
+        <path d="M38 26h82v54H38z" fill="#f7f9f8" />
+      </g>
+      <rect
+        x="37"
+        y="18"
+        width="101"
+        height="75"
+        rx="8"
+        fill="#fff"
+        stroke="#aec6be"
+      />
+      <clipPath id="land">
+        <rect x="43" y="24" width="89" height="63" rx="4" />
+      </clipPath>
+      <g clipPath="url(#land)">
+        <path fill="#d7f4ec" d="M43 24h89v63H43z" />
+        <circle fill="#ffa673" cx="104" cy="43" r="10" />
+        <path d="M42 76l24-30 27 28 21-19 22 17v18H42" fill="#74c4ae" />
+        <path d="M42 67l25-8 26 12 19-5 24 9v16H42" fill="#238574" />
+        <path d="M42 84l21-14 25 10 48-13v22H42" fill="#19584f" />
+      </g>
+      <g stroke="#143f38" strokeWidth="2.7" strokeLinecap="round">
+        <path d="M32 30V13h18m76 0h17v17M32 81v17h18m76 0h17V81" />
+      </g>
+      <circle cx="86" cy="55" r="15" fill="#fff" />
+      <path d="M82 48v14l11-7z" fill="#183e35" />
+    </svg>
+  );
+}
+function Diagnostics({ job }) {
+  let d = job || {};
+  const values = [
+    ["Processing time", d.seconds != null ? d.seconds.toFixed(2) + " s" : "—"],
+    ["Processing FPS", d.fps?.toFixed(2)],
+    ["Peak Python memory", d.memory && Math.round(d.memory) + " MB"],
+    ["Placement confidence¹", pct(d.confidence)],
+    ["Median tracking RMS", d.error != null ? d.error.toFixed(3) + " px" : "—"],
+    ["Mean visibility", pct(d.visibility)],
+    ["Mean occlusion", pct(d.visibility == null ? null : 1 - d.visibility)],
+    ["Peak occlusion", pct(d.peak)],
+    ["Person model calls", d.calls],
+  ];
+  return (
+    <details className="card diag">
+      <summary className="flex items-center gap-3">
+        <Activity />
+        Technical diagnostics
+        <ChevronDown className="ml-auto" />
+      </summary>
+      <div className="inside">
+        {d.reason && <p className="mb-4">Reason · {d.reason}</p>}
+        <dl>
+          {values.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v ?? "—"}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          ¹ Proxy based on median tracking consensus × mean visibility. This is
+          not a calibrated probability. Memory excludes FFmpeg.
+        </p>
+        {d.state === "done" && (
+          <div className="flex flex-wrap gap-4 mt-4">
+            {["tracking", "mask"].map((k) => (
+              <a key={k} href={url(d, k)} target="_blank" rel="noreferrer">
+                {k === "tracking" ? "Tracking" : "Segmentation"} preview ↗
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+function App() {
+  const [job, J] = useState(null),
+    [name, N] = useState(""),
+    [ad, A] = useState(null),
+    [drag, D] = useState(false),
+    [err, E] = useState(""),
+    [pending, B] = useState(false),
+    [src, S] = useState("/api/alto");
+  const file = useRef(),
+    art = useRef();
+  const state = job?.state,
+    done = state === "done",
+    running = ["running", "queued"].includes(state),
+    busy = pending || running;
+  useEffect(() => {
+    if (!ad) {
+      S("/api/alto");
+      return;
+    }
+    const u = URL.createObjectURL(ad);
+    S(u);
+    return () => URL.revokeObjectURL(u);
+  }, [ad]);
+  useEffect(() => {
+    if (!running) return;
+    let stopped = false,
+      id;
+    async function poll() {
+      try {
+        const x = await request("/api/clips/" + job.key);
+        if (!stopped) {
+          J(x);
+          E("");
+        }
+      } catch (e) {
+        if (!stopped) E("Connection interrupted. Retrying local engine…");
+      }
+      if (!stopped) id = setTimeout(poll, 400);
+    }
+    poll();
+    return () => {
+      stopped = true;
+      clearTimeout(id);
+    };
+  }, [running, job?.key]);
+  async function upload(f) {
+    if (!f || busy || job) return;
+    E("");
+    B(true);
+    const data = new FormData();
+    data.append("video", f);
+    try {
+      J(await request("/api/clips", { method: "POST", body: data }));
+      N(f.name);
+    } catch (e) {
+      E(e.message);
+    } finally {
+      B(false);
+      file.current.value = "";
+    }
+  }
+  async function generate() {
+    B(true);
+    E("");
+    const data = new FormData();
+    if (ad) data.append("art", ad);
+    try {
+      await request("/api/clips/" + job.key + "/generate", {
+        method: "POST",
+        body: data,
+      });
+      J({ ...job, state: "queued", stage: "Starting" });
+    } catch (e) {
+      E(e.message);
+    } finally {
+      B(false);
+    }
+  }
+  async function reset() {
+    const key = job?.key;
+    J(null);
+    N("");
+    A(null);
+    E("");
+    if (key)
+      await request("/api/clips/" + key, { method: "DELETE" }).catch(() =>
+        E("The previous files are still on disk."),
+      );
+  }
+  const meta = job?.meta;
+  return (
+    <>
+      <header>
+        <div className="wrap flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="logo">
+              <Layers />
+            </div>
+            <strong>AdFusion</strong>
+            <span className="version">v0.3.3</span>
+          </div>
+          <div className="local flex items-center gap-2">
+            <i /> Local engine
+          </div>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="titlerow flex items-center justify-between gap-3">
+          <h1>Research playground</h1>
+          <button
+            className="textbtn"
+            disabled={busy || (!job && !ad && !err)}
+            onClick={reset}
+          >
+            <RotateCcw />
+            Reset
+          </button>
+        </div>
+        <div className="layout">
+          <section className="card media flex flex-col">
+            <div className="sectiontitle flex items-center gap-2">
+              <Film />
+              {done ? "Compare videos" : "Source video"}
+              {meta && (
+                <span className="ml-auto text-xs font-normal">
+                  {meta.width} × {meta.height} · {meta.fps} fps
+                </span>
+              )}
+            </div>
+            <input
+              hidden
+              ref={file}
+              id="video"
+              type="file"
+              accept=".mp4,video/mp4"
+              onChange={(e) => upload(e.target.files[0])}
+            />
+            {job ? (
+              <>
+                <Player key={job.key + done} job={job} />
+                <div className="filename flex gap-2 items-center">
+                  <Film />
+                  <span className="truncate">{name}</span>
+                  <span className="ml-auto shrink-0">
+                    {meta.duration.toFixed(2)} s ·{" "}
+                    {meta.audio ? "AAC" : "Silent"}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div
+                className={"drop " + (drag ? "drag" : "")}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  D(true);
+                }}
+                onDragLeave={() => D(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  D(false);
+                  upload(e.dataTransfer.files[0]);
+                }}
+                onClick={() => file.current.click()}
+              >
+                <Illustration />
+                <h2>{pending ? "Checking video…" : "Drop a video here"}</h2>
+                <p>MP4 · Under 20 seconds · Up to 720p</p>
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    file.current.click();
+                  }}
+                >
+                  <Upload />
+                  Browse files
+                </button>
+              </div>
+            )}
+          </section>
+          <section className="card artwork flex flex-col">
+            <div className="sectiontitle flex items-center gap-2">
+              <ImagePlus />
+              Advertisement
+            </div>
+            <div className="creative">
+              <img src={src} alt="Advertisement preview" />
+              <div className="min-w-0">
+                <strong className="truncate block">
+                  {ad ? ad.name : "ALTO"}
+                </strong>
+                <p>{ad ? "Custom artwork" : "Default artwork"}</p>
+              </div>
+              {ad ? (
+                <button
+                  disabled={busy || (!!job && state !== "ready")}
+                  aria-label="Restore ALTO"
+                  onClick={() => A(null)}
+                >
+                  <X />
+                </button>
+              ) : (
+                <Check className="ml-auto" />
+              )}
+            </div>
+            <input
+              hidden
+              id="art"
+              type="file"
+              ref={art}
+              accept="image/png,image/jpeg"
+              onChange={(e) => {
+                A(e.target.files[0] || null);
+                E("");
+                e.target.value = "";
+              }}
+            />
+            <button
+              className="secondary w-full"
+              disabled={busy || (!!job && state !== "ready")}
+              onClick={() => art.current.click()}
+            >
+              <Upload />
+              Upload image
+            </button>
+            <p className="hint">Opaque PNG or JPG</p>
+            <div className="mt-auto pt-5">
+              {running && (
+                <div role="status">
+                  <div className="flex justify-between gap-1">
+                    <b>{job.stage}</b>
+                    <span>{(job.seconds || 0).toFixed(1)} s</span>
+                  </div>
+                  {job.total > 0 && (
+                    <>
+                      <progress max={job.total} value={job.current} />
+                      <small>
+                        {job.current} / {job.total} frames
+                      </small>
+                    </>
+                  )}
+                </div>
+              )}
+              {done ? (
+                <>
+                  <p className="success">
+                    <Check />
+                    Complete in {job.seconds.toFixed(1)} s
+                  </p>
+                  <a
+                    className="primary"
+                    href={url(job, "result") + "?download=true"}
+                    download
+                  >
+                    <Download />
+                    Download video
+                  </a>
+                </>
+              ) : job?.reason ? (
+                <button className="primary" onClick={reset}>
+                  Test another video
+                  <ArrowRight />
+                </button>
+              ) : (
+                <button
+                  className="primary"
+                  disabled={state !== "ready" || busy}
+                  onClick={generate}
+                >
+                  {running ? (
+                    <>
+                      <LoaderCircle className="animate-spin" />
+                      Processing
+                    </>
+                  ) : (
+                    <>
+                      <ScanLine />
+                      Generate
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+        {(err || job?.reason) && (
+          <div role="alert" className="alert">
+            <TriangleAlert />
+            <div>
+              <strong>
+                {state === "rejected"
+                  ? "No suitable placement"
+                  : state === "failed"
+                    ? "Processing failed"
+                    : "Check your input"}
+              </strong>
+              <p>{err || job.reason}</p>
+              {state === "rejected" && (
+                <p>
+                  Try a continuous shot with a visible, textured wall. No ad was
+                  inserted.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        <Diagnostics job={job} />
+        <footer className="flex justify-between gap-4 flex-wrap">
+          <span>
+            <ShieldCheck />
+            Files stay on this computer
+          </span>
+          <span>
+            <Monitor />
+            H.264 MP4 · Constant frame rate · Upright pixels
+          </span>
+        </footer>
+      </main>
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);

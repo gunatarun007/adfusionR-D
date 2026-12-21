@@ -6,15 +6,15 @@ import numpy as np
 from .motion_tracking import fit, project, track
 
 
-def stable_texture(frame):
+def stable_texture(frame, size=(944, 531)):
     gray = cv.cvtColor(
-        cv.resize(frame, (944, 531), interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY
+        cv.resize(frame, size, interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY
     )
     gray = gray.astype("float32")
     return gray - cv.GaussianBlur(gray, (0, 0), 3)
 
 
-def patch_track(src):
+def patch_track(src, size=(944, 531)):
     cap = cv.VideoCapture(str(src))
     matrices = []
     quality = []
@@ -25,12 +25,12 @@ def patch_track(src):
             ok, b = cap.read()
             if not ok:
                 raise ValueError("Incomplete clip")
-            image = stable_texture(b)
+            image = stable_texture(b, size)
             if not index:
                 centers = []
                 templates = []
-                for y in range(45, 500, 58):
-                    for x in range(45, 910, 62):
+                for y in range(45, size[1] - 31, 58):
+                    for x in range(45, size[0] - 34, 62):
                         t = image[y - 24 : y + 25, x - 24 : x + 25].copy()
                         if t.shape == (49, 49) and t.std() > 0.8:
                             centers.append([x, y])
@@ -81,17 +81,18 @@ def patch_track(src):
     return np.array(matrices), np.array(quality), support, []
 
 
-def register(src):
+def register(src, size=(944, 531), progress=None):
+    w, h = size
     try:
-        result = track(src, "projective")
+        result = track(src, "projective", size=size, progress=progress)
         matrices = result[0]
         # Extreme projective scale differences are unsafe on pan-like clips.
-        corners = np.float32([[0, 0], [944, 0], [944, 531], [0, 531]])
+        corners = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
         mapped = np.array([project(corners, h) for h in matrices])
         lengths = np.linalg.norm(mapped - np.roll(mapped, 2, axis=1), axis=2)
         if np.max(lengths.max(1) / lengths.min(1)) > 1.08:
             raise ValueError("Excess shear")
-        if np.max(np.abs(matrices[:, 2, :2]) @ [944, 531]) > 0.09:
+        if np.max(np.abs(matrices[:, 2, :2]) @ [w, h]) > 0.09:
             raise ValueError("Unstable perspective")
         return result, "direct projective"
     except ValueError as exc:
@@ -99,13 +100,15 @@ def register(src):
             # Zoom and roll may be well constrained by the entire background
             # even when a homography on a thin upper stripe is unstable.
             try:
-                full = track(src, "similarity", band=1.0)
+                full = track(src, "similarity", band=1.0, size=size)
                 if np.median(full[1][:, 1]) >= 0.48:
                     return full, "full-frame similarity"
             except ValueError:
                 pass
         try:
-            return patch_track(src), "patch similarity"
+            if progress:
+                progress("Checking alternate tracks", 0, 0)
+            return patch_track(src, size), "patch similarity"
         except ValueError as fallback:
             raise ValueError(f"{exc} / {fallback}") from fallback
 

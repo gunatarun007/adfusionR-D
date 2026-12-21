@@ -43,8 +43,9 @@ def fit(a, b, shape, model):
     )
 
 
-def track(src, model="similarity", band=0.39):
+def track(src, model="similarity", band=0.39, size=(944, 531), progress=None):
     v = cv.VideoCapture(str(src))
+    center = [[size[0] / 2, size[1] * 160 / 531]]
     ref = None
     transforms = []
     quality = []
@@ -53,11 +54,13 @@ def track(src, model="similarity", band=0.39):
     sift = cv.SIFT_create(1500, contrastThreshold=0.015)
     matcher = cv.BFMatcher()
     for i in range(int(v.get(7))):
+        if progress and i % 5 == 0:
+            progress("Tracking the camera", i, int(v.get(7)))
         ok, frame = v.read()
         if not ok:
             raise ValueError("truncated clip")
         gray = cv.cvtColor(
-            cv.resize(frame, (944, 531), interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY
+            cv.resize(frame, size, interpolation=cv.INTER_AREA), cv.COLOR_BGR2GRAY
         )
         if ref is None:
             ref = gray
@@ -97,12 +100,7 @@ def track(src, model="similarity", band=0.39):
             candidate, info, points = fit(
                 p[selected, 0], end[selected, 0], gray.shape, model
             )
-            if (
-                np.linalg.norm(
-                    project([[472, 160]], candidate) - project([[472, 160]], H)
-                )
-                > 85
-            ):
+            if np.linalg.norm(project(center, candidate) - project(center, H)) > 85:
                 raise ValueError("jump")
         except ValueError:
             kp, d = sift.detectAndCompute(gray, None)
