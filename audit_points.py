@@ -35,10 +35,10 @@ SAMPLES = {
 }
 
 
-def evaluate(root):
+def evaluate(root, edition="v03"):
     result = []
     for key, frames in SAMPLES.items():
-        path = root / "v03" / key
+        path = root / edition / key
         q = np.load(path / "motion.npz")["quads"]
         v = cv.VideoCapture(str(path / "motion_segmentation_preview.mp4"))
         for i, pos, neg in frames:
@@ -74,4 +74,4 @@ def evaluate(root):
 
 
 if __name__ == "__main__":
-    evaluate(Path(sys.argv[1]))
+    evaluate(Path(sys.argv[1]), *sys.argv[2:])

@@ -3,7 +3,7 @@ import subprocess as sp
 import imageio_ffmpeg as ff
 
 
-def encoder(file, size, rate, src):
+def encoder(file, size, rate, src, crf=15):
     return sp.Popen(
         [
             ff.get_ffmpeg_exe(),
@@ -35,7 +35,7 @@ def encoder(file, size, rate, src):
             "-preset",
             "veryfast",
             "-crf",
-            "15",
+            str(crf),
             "-pix_fmt",
             "yuv420p",
             "-movflags",

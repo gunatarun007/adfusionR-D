@@ -6,6 +6,28 @@ AdFusion explores placing advertising on physical surfaces in creator video whil
 
 Adapted from [Wheelchair basketball 3](https://commons.wikimedia.org/wiki/File:Wheelchair_basketball_3.webm) by Splash tv, 2014. Trimmed, transcoded and composited with fictional ALTO artwork. This still and adapted footage are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). No endorsement is implied. See the [motion report](research/report.md) and [measured results](research/metrics.json).
 
+## V0.3.1 temporal renderer
+
+The experimental robust mode now filters artwork before perspective minification, applies subpixel shutter integration and motion-compensates uncertain foreground edges. The camera transforms remain unchanged. Local, confidence-weighted wall corrections apply only to the print. Standard projective and similarity modes retain the previous renderer. On the four prior successes, average decoded temporal error decreased on all four. Basketball error fell from 1.753 to 0.653 with a larger file and about 7% lower FPS. See [paired metrics](research/v031/before_after.json) and [component ablations](research/v031/ablation.json).
+
+After Windows setup, point $old at the existing V0.3 clip directories containing the frozen renders, original excerpts, metrics and motion.npz files. Recreate any missing V0.3 outputs in a separate checkout of 513e995 before running this comparison. For new placement benchmarks keep historical reviews separate.
+
+~~~powershell
+$old = "../outputs/v03/v03"
+$new = "../replay031"
+& $py ablation.py $old
+foreach ($id in "S01","P03","P04","K03") {
+    & $py -m adfusion.motion "$old/$id/motion_original.mp4" alto.png "$new/$id" --model robust
+}
+& $py temporal_check.py $old $new S01 P03 P04 K03
+& $py audit_points.py $new .
+& $py temporal_reel.py "$new/S01"
+& $py -m unittest
+~~~
+
+The paired audit and reel scripts use the fixed benchmark dimensions and S01 cadence. The V0.3 section below describes the earlier frozen experiment.
+
+
 ## V0.3 stress test · experimental
 
 The default paths still reproduce the V0.1 and V0.2 demos. To try the opt-in CPU pipeline after setup, run `python -m adfusion.motion input/game.mp4 alto.png output/experimental --model robust`. It can reject a shot. Treat any render as a candidate for review.

@@ -72,6 +72,13 @@ def process(src, artfile, out, model="projective"):
     )
     scale = W / 944
     quads *= scale
+    raw_quads = quads.copy()
+    temporal = model == "robust"
+    if temporal:
+        from .temporal import Print, refine
+
+        quads = refine(src, quads, matrices, quality, scale)
+        printer = Print(art, quads)
     # Preserve genuine acceleration. Reject trajectories with implausible impulses.
     if N < 3 or src.suffix.lower() != ".mp4":
         raise ValueError("Expected MP4 with at least three frames")
@@ -87,12 +94,17 @@ def process(src, artfile, out, model="projective"):
         shutil.copyfile(src, file)
     writers = {}
     coverage = []
-    drift = np.zeros(3, dtype=np.float32)
     outside = protected = 0
     try:
         for name in ("adfusion_output", "tracking_preview", "segmentation_preview"):
             size = (W, H) if name == "adfusion_output" else (960, 540)
-            writers[name] = encoder(out / ("motion_" + name + ".mp4"), size, rate, src)
+            writers[name] = encoder(
+                out / ("motion_" + name + ".mp4"),
+                size,
+                rate,
+                src,
+                crf=9 if temporal and name == "adfusion_output" else 15,
+            )
         for i, (M, quad) in enumerate(zip(matrices, quads, strict=True)):
             ok, orig = v.read()
             if not ok:
@@ -106,31 +118,29 @@ def process(src, artfile, out, model="projective"):
             b = cv.warpPerspective(
                 base, warp, (u - x, z - y), borderMode=cv.BORDER_REPLICATE
             )
-            if model == "robust":
-                # Follow slow ambient shifts, with a small bound against occlusion bias.
-                diff = patch[::4, ::4].astype("float32") - b[::4, ::4]
-                offset = np.median(diff, axis=(0, 1)).clip(-8, 8)
-                drift = offset if i == 0 else 0.8 * drift + 0.2 * offset
-                b = np.clip(b.astype("float32") + drift, 0, 255).astype("uint8")
-            alpha = matte(patch, b)
-            # Light paint is brighter than the gray panel behind it.
-            paper = np.clip(b.astype("float32") * 1.36, 0, 242)
-            if model == "robust":
-                gain = np.interp(b.mean(), [70, 165, 230], [1.36, 1.13, 1.0])
-                paper = np.minimum(242.0, b.astype("float32") * float(gain))
-            layer = layers(art, quad - np.float32([x, y]), paper)
-            # Match finite exposure during faster pans, without filtering positions.
-            delta = (quads[min(i + 1, N - 1)] - quads[max(0, i - 1)]).mean(0) / 2
-            if np.linalg.norm(delta) > 2:
-                kernel = np.zeros((9, 9), np.float32)
-                dx, dy = np.rint(delta * 0.21).astype(int)
-                dx, dy = np.clip([dx, dy], -4, 4)
-                cv.line(kernel, (4 - dx, 4 - dy), (4 + dx, 4 + dy), 1, 1)
-                layer = tuple(
-                    cv.filter2D(part, -1, kernel / kernel.sum()) for part in layer
+            if temporal:
+                left, right = max(i - 1, 0), min(i + 1, N - 1)
+                velocity = (quads[right] - quads[left]).mean(0) / (right - left)
+                patch[:], alpha, opacity = printer.render(
+                    patch, b, quad - np.float32([x, y]), velocity, matte
                 )
-            coverage.append(float(np.sum(alpha * layer[1]) / layer[1].sum()))
-            patch[:] = blend(patch, b, layer, alpha, False)
+            else:
+                alpha = matte(patch, b)
+                paper = np.clip(b.astype("float32") * 1.36, 0, 242)
+                layer = layers(art, quad - np.float32([x, y]), paper)
+                # Match finite exposure during faster pans, without filtering positions.
+                delta = (quads[min(i + 1, N - 1)] - quads[max(0, i - 1)]).mean(0) / 2
+                if np.linalg.norm(delta) > 2:
+                    kernel = np.zeros((9, 9), np.float32)
+                    dx, dy = np.rint(delta * 0.21).astype(int)
+                    dx, dy = np.clip([dx, dy], -4, 4)
+                    cv.line(kernel, (4 - dx, 4 - dy), (4 + dx, 4 + dy), 1, 1)
+                    layer = tuple(
+                        cv.filter2D(part, -1, kernel / kernel.sum()) for part in layer
+                    )
+                opacity = layer[1]
+                patch[:] = blend(patch, b, layer, alpha, False)
+            coverage.append(float(np.sum(alpha * opacity) / opacity.sum()))
             d = cv.absdiff(frame, orig)
             protected += np.count_nonzero(d[roi][alpha == 1])
             d[roi] = 0
@@ -222,6 +232,7 @@ def process(src, artfile, out, model="projective"):
     np.savez_compressed(
         out / "motion.npz",
         quads=quads,
+        raw_quads=raw_quads,
         quality=quality,
         coverage=coverage,
         matrices=matrices,
