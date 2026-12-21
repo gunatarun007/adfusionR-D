@@ -375,7 +375,7 @@ function App() {
               <Layers />
             </div>
             <strong>AdFusion</strong>
-            <span className="version">v0.3.3</span>
+            <span className="version">v0.3.4</span>
           </div>
           <div className="local flex items-center gap-2">
             <i /> Local engine

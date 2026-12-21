@@ -78,16 +78,37 @@ def process(
     if art is None:
         raise ValueError("Unreadable artwork")
     method = model
+    anchor_mask = None
     if model == "robust":
         from .robust import register, screen
 
-        (matrices, quality, support, recovered), method = register(src, grid, progress)
+        try:
+            (matrices, quality, support, recovered), method = register(
+                src, grid, progress
+            )
+            needs_check = method == "patch similarity"
+            reason = "Patch motion could not be independently confirmed"
+        except ValueError as original:
+            needs_check = True
+            reason = str(original)
+        if needs_check:
+            from .anchors import recover, supported_wall
+
+            report("Searching for stationary fixtures")
+            try:
+                result, kind, scores, anchor_mask = recover(src, grid, hybrid, progress)
+            except ValueError as exc:
+                raise ValueError(f"{reason} / {exc}") from exc
+            matrices, quality, support, recovered = result
+            method = "background anchors " + kind
     else:
         matrices, quality, support, recovered = track(src, model, size=grid)
     report("Reconstructing the wall")
     base, wall, loss, edges = mosaic(src, matrices, grid)
     if model == "robust":
         wall = screen(base, wall, loss)
+    if anchor_mask is not None:
+        wall = supported_wall(wall, base, support[0], anchor_mask)
     report("Finding a clear surface")
     q, quads, rank = choose(
         wall,
@@ -98,6 +119,8 @@ def process(
         robust=model == "robust",
         size=grid,
     )
+    if anchor_mask is not None:
+        rank["validation_p85_px"] = scores
     scale = W / grid[0]
     quads *= scale
     raw_quads = quads.copy()

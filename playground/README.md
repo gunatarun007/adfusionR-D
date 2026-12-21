@@ -1,4 +1,4 @@
-# Local research playground · V0.3.3
+# Local research playground · V0.3.4
 
 From the Windows repository root run `.\start.cmd` or double-click start.cmd. The installed workspace has already been set up. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17334](http://127.0.0.1:17334/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
 
@@ -16,7 +16,7 @@ H.264 8-bit 4:2:0 MP4, constant timestamps, zero start, square pixels and one AA
 
 The original CLI assumes 16:9 at least 944 pixels wide, uses a 944 × 531 tracking grid and a fixed upper-wall search. Those defaults remain. Playground mode uses that grid for eligible 16:9 uploads and otherwise works on native pixels. The analysis grid, wall search, local refinement and overlays follow the actual aspect. The result and previews use the source dimensions. Smaller inputs may lack the detail or space for a stable placement. This remains a single-shot planar poster renderer. Surface rejection means the engine could not establish a sufficiently stable clear placement.
 
-The placement confidence display is a heuristic, median tracking consensus multiplied by mean unmasked poster area. It cannot determine whether a wall is semantically correct. Tracking RMS is the median inlier fit error in pixels. Visibility and occlusion are estimated from the matte. Processing FPS divides input frames by worker seconds including stream verification. Peak memory is the worker Python process only. The entrypoint runs PPHumanSeg on CPU when overlap warrants it. All inference, rendering, fonts and storage are local.
+The placement confidence display is a heuristic, median tracking consensus multiplied by mean unmasked poster area. It cannot determine whether a wall is semantically correct. Tracking RMS is the median inlier fit error in pixels. Visibility and occlusion are estimated from the matte. Processing FPS divides input frames by worker seconds including stream verification. Peak memory is the worker Python process only. The entrypoint runs PPHumanSeg on CPU when overlap warrants it and on sampled frames for anchor recovery. All inference, rendering, fonts and storage are local.
 
 ## Setup in a fresh Windows checkout only
 
@@ -34,6 +34,10 @@ curl.exe -fL https://raw.githubusercontent.com/opencv/opencv_zoo/main/models/hum
 ~~~
 
 The Vite build produces static files. No Node server runs during normal use. FFprobe comes from the pinned Windows npm package. FFmpeg comes from imageio-ffmpeg. For code changes, rebuild the UI with the same npm build command and restart the server for Python changes.
+
+## Smooth walls
+
+When primary registration fails or relies on patch matching, the renderer checks a neutral surface and searches the full frame for persistent background anchors. It compares static, translation, similarity, affine and projective motion on held-out points. A common motion is evidence for a plane, not a depth measurement. Strong parallax, a fully blank shot, large occlusions and distant unsupported placement areas can cause rejection. The tracking preview samples accepted points in green. Segmentation highlights candidate wall pixels and foreground within the edit. The green region is a geometric and appearance estimate. Per-family validation errors are stored in metrics.json under ranking.validation_p85_px for recovered jobs, in tracking grid pixels.
 
 ## Browser verification
 
