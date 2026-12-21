@@ -128,8 +128,10 @@ class Print:
         self.previous = patch.copy(), m, q
         return wall, m
 
-    def render(self, patch, base, q, velocity, matte):
+    def render(self, patch, base, q, velocity, matte, refine_mask=None):
         wall, m = self.foreground(patch, base, q, matte)
+        if refine_mask is not None:
+            m = refine_mask(wall, m)
         size = patch.shape[1::-1]
         target = float(np.interp(wall.mean(), [70, 165, 230], [1.36, 1.13, 1.0]))
         self.gain = target if self.gain is None else 0.96 * self.gain + 0.04 * target

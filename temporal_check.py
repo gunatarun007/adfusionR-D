@@ -50,7 +50,7 @@ def assess(old, new):
         v.append(cv.VideoCapture(str(p)))
     data = [np.load(p / "motion.npz") for p in [old, new]]
     raw = data[0]["quads"]
-    assert np.allclose(raw, data[1]["raw_quads"], atol=0.001)
+    assert np.allclose(data[0].get("raw_quads", raw), data[1]["raw_quads"], atol=0.001)
     w, h = np.rint(np.linalg.norm(raw[0, [1, 3]] - raw[0, 0], axis=1)).astype(int)
     rect = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
     clear = np.maximum(*[d["coverage"] for d in data]) < 0.001

@@ -6,6 +6,7 @@ import shutil
 import subprocess as sp
 import time
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 
 import cv2 as cv
@@ -30,8 +31,15 @@ def matte(frame, base):
     return cv.GaussianBlur(mask.astype("float32"), (7, 7), 1.25)
 
 
-def process(src, artfile, out, model="projective"):
+def process(src, artfile, out, model="projective", person_model=None):
     start = time.perf_counter()
+    hybrid = None
+    if person_model is not None:
+        if model != "robust":
+            raise ValueError("Person masking requires robust mode")
+        from .human import Hybrid
+
+        hybrid = Hybrid(person_model)
     cv.setNumThreads(4)
     out.mkdir(parents=True, exist_ok=True)
     if src.resolve() in [
@@ -121,8 +129,12 @@ def process(src, artfile, out, model="projective"):
             if temporal:
                 left, right = max(i - 1, 0), min(i + 1, N - 1)
                 velocity = (quads[right] - quads[left]).mean(0) / (right - left)
+
+                refine_mask = (
+                    partial(hybrid.apply, orig, (x, y), quad) if hybrid else None
+                )
                 patch[:], alpha, opacity = printer.render(
-                    patch, b, quad - np.float32([x, y]), velocity, matte
+                    patch, b, quad - np.float32([x, y]), velocity, matte, refine_mask
                 )
             else:
                 alpha = matte(patch, b)
@@ -240,6 +252,8 @@ def process(src, artfile, out, model="projective"):
     data = {
         "model": model,
         "method": method,
+        "person_calls": hybrid.calls if hybrid else 0,
+        "person_active": hybrid.active if hybrid else 0,
         "frames": N,
         "rate": rate,
         "dimensions": [W, H],
@@ -271,5 +285,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model", choices=["projective", "similarity", "robust"], default="projective"
     )
+    parser.add_argument("--person-model", type=Path)
     args = parser.parse_args()
-    process(args.src, args.art, args.out, args.model)
+    process(args.src, args.art, args.out, args.model, args.person_model)

@@ -6,6 +6,27 @@ AdFusion explores placing advertising on physical surfaces in creator video whil
 
 Adapted from [Wheelchair basketball 3](https://commons.wikimedia.org/wiki/File:Wheelchair_basketball_3.webm) by Splash tv, 2014. Trimmed, transcoded and composited with fictional ALTO artwork. This still and adapted footage are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). No endorsement is implied. See the [motion report](research/report.md) and [measured results](research/metrics.json).
 
+## V0.3.2 | Optional foreground refinement
+
+Use the unchanged [March 2023 PPHumanSeg ONNX](https://huggingface.co/opencv/human_segmentation_pphumanseg) with its Apache 2.0 license. The renderer verifies the model SHA-256. Omit --person-model to keep V0.3.1 behavior. This mode uses OpenCV DNN locally. It suppresses shadow-shaped gaps during large human crossings. Very small overlaps retain the original matte. On 24 traced kitchen frames foreground IoU improved from 80.71% to 93.63%. Binary foreground misses rose from 0.035% to 0.187%. See [measurements](research/v032/metrics.json).
+
+After Windows setup, use the saved V0.3.1 results as input. Audit scripts use the benchmark layout. The annotation files are evaluation only.
+
+~~~powershell
+$old = "../outputs/v031"
+$new = "../replay032"
+$model = "../outputs/v032/model/human_segmentation_pphumanseg_2023mar.onnx"
+foreach ($id in "K03","S01","P03","P04") {
+    & $py -m adfusion.motion "$old/$id/motion_original.mp4" alto.png "$new/$id" --model robust --person-model $model
+}
+& $py temporal_check.py $old $new K03 S01 P03 P04
+& $py occlusion_check.py "$old/K03" $new $model
+& $py mask_metrics.py $new $model
+& $py crossing.py $new "$old/K03"
+& $py -m unittest
+~~~
+
+
 ## V0.3.1 temporal renderer
 
 The experimental robust mode now filters artwork before perspective minification, applies subpixel shutter integration and motion-compensates uncertain foreground edges. The camera transforms remain unchanged. Local, confidence-weighted wall corrections apply only to the print. Standard projective and similarity modes retain the previous renderer. On the four prior successes, average decoded temporal error decreased on all four. Basketball error fell from 1.753 to 0.653 with a larger file and about 7% lower FPS. See [paired metrics](research/v031/before_after.json) and [component ablations](research/v031/ablation.json).
