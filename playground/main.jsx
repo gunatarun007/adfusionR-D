@@ -268,6 +268,7 @@ function Diagnostics({ job }) {
   let d = job || {};
   const values = [
     ["Method", d.method],
+    ["Tracked interval", d.tracked ? `First ${d.tracked} of ${d.frames} frames${d.tracked < d.frames ? " · remainder unchanged" : ""}` : "—"],
     ["Processing time", d.seconds != null ? d.seconds.toFixed(2) + " s" : "—"],
     ["Processing FPS", d.fps?.toFixed(2)],
     ["Peak Python memory", d.memory && Math.round(d.memory) + " MB"],

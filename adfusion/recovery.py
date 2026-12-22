@@ -64,6 +64,29 @@ def refine(frame, gray, pred, screen, pyramid=False):
     return fitted, score
 
 
+def corroborated(gray, q, other, options, screen):
+    """Match a displaced detection by bidirectional exterior landmarks."""
+    if not options:
+        return False
+    target = cv.cvtColor(other, cv.COLOR_BGR2GRAY)
+    found = locate((gray, q, landmarks(gray, q)), target)
+    if found is None:
+        return False
+    predicted, stats = found
+    if stats[0] < 10 or stats[1] < 0.7 or stats[2] > 0.8:
+        return False
+    for candidate in options:
+        if overlap(predicted, candidate.q) < 0.8:
+            continue
+        fitted, score = refine(other, target, predicted, screen)
+        if fitted is None or score < 0.72 or rim(other, fitted, screen)[0] < 0.86:
+            continue
+        back = locate((target, fitted, landmarks(target, fitted)), gray)
+        if back is not None and np.linalg.norm(back[0] - q, axis=1).max() < 3:
+            return True
+    return False
+
+
 def discover_sequence(src, n, mode, out):
     ids = np.unique(np.linspace(0, n - 1, min(n, 5)).round().astype(int))
     cap = cv.VideoCapture(str(src))
@@ -105,11 +128,20 @@ def discover_sequence(src, n, mode, out):
                 any(overlap(q, t.q) > 0.55 for t in group) for group in observations
             )
             edge, end = rim(frames[j], q, screen, close=True)
+            moved = False
+            if support == 1 and s >= 0.55 and edge >= 0.86 and end >= 0.5:
+                moved = any(
+                    corroborated(gray, q, frames[k], group, screen)
+                    for k, group in enumerate(observations)
+                    if k != j and not any(overlap(q, t.q) > 0.55 for t in group)
+                )
+                support += int(moved)
             records.append(
                 {
                     "frame": int(ids[j]),
                     "q": q.tolist(),
                     "votes": support,
+                    "motion_vote": moved,
                     "edge": edge,
                     "end": end,
                     "fit": s,

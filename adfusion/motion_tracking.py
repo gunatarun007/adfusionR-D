@@ -43,7 +43,9 @@ def fit(a, b, shape, model):
     )
 
 
-def track(src, model="similarity", band=0.39, size=(944, 531), progress=None):
+def track(
+    src, model="similarity", band=0.39, size=(944, 531), progress=None, allowed=None
+):
     v = cv.VideoCapture(str(src))
     center = [[size[0] / 2, size[1] * 160 / 531]]
     ref = None
@@ -66,6 +68,8 @@ def track(src, model="similarity", band=0.39, size=(944, 531), progress=None):
             ref = gray
             mask = np.zeros_like(ref)
             mask[: int(band * len(mask))] = 255
+            if allowed is not None:
+                mask[:] = 255 * np.uint8(allowed > 0)
             p = cv.goodFeaturesToTrack(ref, 550, 0.001, 6, mask=mask, blockSize=5)
             if p is None:
                 raise ValueError("no background features")

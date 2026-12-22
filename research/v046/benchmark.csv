@@ -1,0 +1,29 @@
+id,scene,eligible,version,review,reason_or_method,elapsed_s,sampled_rss_mb,device_mib,worker_fps,fit_px,midpoint_residual_px
+F01,"narrow wall beside a curtain, host and microphone",True,before,plausible,full-frame similarity,9.05,533,274,14.824318718500754,0.692933976650238,0.3069
+F01,"narrow wall beside a curtain, host and microphone",True,after,plausible,direct projective,9.93,544,111,13.777326528120437,0.35089311003685,0.3773
+F02,"sign language, plain cool wall, pillarboxing",True,before,rejection,insufficient consensus or spatial support / Unreliable patch consensus / Insufficient fixed structure,3.1,307,0,,,
+F02,"sign language, plain cool wall, pillarboxing",True,after,rejection,few matches / Unreliable patch consensus / No verified wall structure at frame 4 / Insufficient fixed structure,7.6,469,122,,,
+F03,close face against smooth white wall,True,before,rejection,unsafe geometry / Too few textured patches / Insufficient fixed structure,3.13,288,0,,,
+F03,close face against smooth white wall,True,after,rejection,few matches / Too few textured patches / Wall defocused at frame 26 / Insufficient fixed structure,8.24,534,177,,,
+F04,"handheld room tour, wall and window",True,before,rejection,insufficient consensus or spatial support / Unreliable patch consensus / Insufficient fixed structure,3.13,293,0,,,
+F04,"handheld room tour, wall and window",True,after,rejection,few matches / Unreliable patch consensus / No verified wall structure at frame 2 / Insufficient fixed structure,7.98,482,125,,,
+F05,colored studio wall behind presenter,True,before,rejection,few matches / few matches / Insufficient fixed structure,2.84,317,0,,,
+F05,colored studio wall behind presenter,True,after,rejection,few matches / few matches / No verified wall structure at frame 1 / Insufficient fixed structure,7.65,472,124,,,
+F06,portrait talking-head set with text and cuts,True,before,rejection,Patch motion could not be independently confirmed / Insufficient fixed structure,3.39,343,0,,,
+F06,portrait talking-head set with text and cuts,True,after,rejection,Patch motion could not be independently confirmed / No verified wall structure at frame 0 / Insufficient fixed structure,5.66,540,177,,,
+F07,small angled physical display playing logos,True,before,rejection,Unverified exterior motion or physical perimeter at frame 46,3.97,314,0,,,
+F07,small angled physical display playing logos,True,after,rejection,Unverified exterior motion or physical perimeter at frame 46,4.23,225,0,,,
+F08,studio host with vertical display,True,before,rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,3.68,304,0,,,
+F08,studio host with vertical display,True,after,rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,3.68,197,0,,,
+F09,oblique active exhibit screen,True,before,rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,3.39,273,0,,,
+F09,oblique active exhibit screen,True,after,rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,3.46,196,0,,,
+F10,handheld urban billboards with crowd,True,before,rejection,No reliable replace candidate. Check the excluded regions and active boundaries.,3.12,219,0,,,
+F10,handheld urban billboards with crowd,True,after,rejection,No reliable replace candidate. Check the excluded regions and active boundaries.,3.72,319,0,,,
+F11,"outdoor vlog, no wall",False,before,rejection,insufficient consensus or spatial support / Unreliable patch consensus / No broad background surface,3.4,234,0,,,
+F11,"outdoor vlog, no wall",False,after,rejection,insufficient consensus or spatial support / Unreliable patch consensus / No broad background surface,4.67,306,0,,,
+F12,packaging held by hand,False,before,rejection,No reliable replace candidate. Check the excluded regions and active boundaries.,3.43,196,0,,,
+F12,packaging held by hand,False,after,rejection,No reliable replace candidate. Check the excluded regions and active boundaries.,4.04,200,0,,,
+F13,portrait showing graphic rather than wall,False,before,false placement,direct projective,9.88,470,111,13.323010735654185,0.009442259557545185,0.0023
+F13,portrait showing graphic rather than wall,False,after,false placement,direct projective,7.42,533,274,18.267479508102873,0.004832002799957991,0.0029
+F14,"safety sign, not an ad panel",False,before,rejection,Unverified exterior motion or physical perimeter at frame 0,3.68,275,0,,,
+F14,"safety sign, not an ad panel",False,after,rejection,Unverified exterior motion or physical perimeter at frame 0,4.01,275,0,,,

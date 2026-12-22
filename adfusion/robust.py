@@ -81,10 +81,10 @@ def patch_track(src, size=(944, 531)):
     return np.array(matrices), np.array(quality), support, []
 
 
-def register(src, size=(944, 531), progress=None):
+def register(src, size=(944, 531), progress=None, allowed=None):
     w, h = size
     try:
-        result = track(src, "projective", size=size, progress=progress)
+        result = track(src, "projective", size=size, progress=progress, allowed=allowed)
         matrices = result[0]
         # Extreme projective scale differences are unsafe on pan-like clips.
         corners = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
@@ -100,7 +100,7 @@ def register(src, size=(944, 531), progress=None):
             # Zoom and roll may be well constrained by the entire background
             # even when a homography on a thin upper stripe is unstable.
             try:
-                full = track(src, "similarity", band=1.0, size=size)
+                full = track(src, "similarity", band=1.0, size=size, allowed=allowed)
                 if np.median(full[1][:, 1]) >= 0.48:
                     return full, "full-frame similarity"
             except ValueError:

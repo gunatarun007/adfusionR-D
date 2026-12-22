@@ -96,15 +96,41 @@ def process(
     if model == "robust":
         from .robust import register, screen
 
+        allowed = None
+        if adaptive:
+            from .anchors import people
+            from .plane_track import follow, neighborhood
+
+            try:
+                _, near = neighborhood(pred[0], grid)
+                allowed = near * (1 - people(frames[0], hybrid))
+            except ValueError:
+                pass
         try:
             (matrices, quality, support, recovered), method = register(
-                src, grid, progress
+                src, grid, progress, allowed=allowed
             )
             needs_check = method == "patch similarity"
             reason = "Patch motion could not be independently confirmed"
         except ValueError as original:
             needs_check = True
             reason = str(original)
+        localized = False
+        if needs_check and allowed is not None and hybrid is not None:
+            from .geometry import infer
+
+            try:
+                depth, _ = infer(frames[0])
+                matrices, quality, support, recovered = follow(
+                    src, grid, hybrid, info, progress, out, depth
+                )
+                localized = True
+                method = "Semantic wall keyframes"
+                needs_check = False
+                k = int(np.sum(np.asarray(ids) < len(matrices)))
+                info = ids[:k], frames[:k], pred[:k]
+            except ValueError as exc:
+                reason += f" / {exc}"
         if needs_check:
             from .anchors import recover, supported_wall
 
@@ -141,6 +167,10 @@ def process(
             loss[:top],
         )
         zone = None
+        if localized:
+            from .plane_track import seamless
+
+            zone = seamless(frames[0], neighborhood(pred[0], grid, depth)[0])
         if anchor_mask is not None:
             old = supported_wall(old, old_base, support[0], anchor_mask)
             hull = cv.fillConvexPoly(
@@ -237,7 +267,7 @@ def process(
                 base, warp, (u - x, z - y), borderMode=cv.BORDER_REPLICATE
             )
             if temporal:
-                left, right = max(i - 1, 0), min(i + 1, N - 1)
+                left, right = max(i - 1, 0), min(i + 1, len(quads) - 1)
                 velocity = (quads[right] - quads[left]).mean(0) / (right - left)
 
                 refine_mask = (
@@ -251,7 +281,9 @@ def process(
                 paper = np.clip(b.astype("float32") * 1.36, 0, 242)
                 layer = layers(art, quad - np.float32([x, y]), paper)
                 # Match finite exposure during faster pans, without filtering positions.
-                delta = (quads[min(i + 1, N - 1)] - quads[max(0, i - 1)]).mean(0) / 2
+                delta = (quads[min(i + 1, len(quads) - 1)] - quads[max(0, i - 1)]).mean(
+                    0
+                ) / 2
                 if np.linalg.norm(delta) > 2:
                     kernel = np.zeros((9, 9), np.float32)
                     dx, dy = np.rint(delta * 0.21).astype(int)
@@ -321,6 +353,13 @@ def process(
             writers["segmentation_preview"].stdin.write(
                 cv.resize(preview, preview_size).tobytes()
             )
+        for i in range(len(matrices), N):
+            ok, orig = v.read()
+            if not ok:
+                raise ValueError("Missing source tail")
+            for writer in writers.values():
+                writer.stdin.write(orig.tobytes())
+            coverage.append(0.0)
     finally:
         v.release()
         for p in writers.values():
@@ -367,7 +406,9 @@ def process(
         raw_quads=raw_quads,
         quality=quality,
         coverage=coverage,
-        in_frame=visible(quads, (W, H)) if adaptive else np.ones(N),
+        in_frame=np.pad(visible(quads, (W, H)), (0, N - len(quads)))
+        if adaptive
+        else np.ones(N),
         matrices=matrices,
     )
     data = {
@@ -376,6 +417,7 @@ def process(
         "person_calls": hybrid.calls if hybrid else 0,
         "person_active": hybrid.active if hybrid else 0,
         "frames": N,
+        "tracked_frames": len(matrices),
         "rate": rate,
         "dimensions": [W, H],
         "ranking": rank,

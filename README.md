@@ -1,3 +1,7 @@
+# AdFusion V0.4.6 · Surface-aware recovery experiment
+
+The reference portrait clip now renders in the Playground. The frozen evaluation remained at one plausible placement in ten eligible clips, with one false placement in four controls. The 80% acceptance gate failed. See the [report](research/v046/report.md), [paired results](research/v046/benchmark.csv), [frozen sources](research/v046/frozen.json) and [local setup](playground/README.md). Use wall mode for semantic registration. The tracked interval appears in diagnostics. This branch is experimental.
+
 # AdFusion V0.4.3 · Surface Lock
 
 This experimental branch stabilizes screen replacements using physical borders and surrounding landmarks. See the [paired evaluation](research/v043/report.md), [per-clip metrics](research/v043/metrics.csv) and [Playground setup](playground/README.md). Run .\start.cmd on Windows to use port 17343. The TV missed the 70% edge-relative improvement target despite a stationary output transform. Earlier research summaries follow.

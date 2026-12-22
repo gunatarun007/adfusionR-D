@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess as sp
 import sys
 import time
@@ -9,7 +10,7 @@ import psutil
 sys.path.insert(0, ".")
 from playground.media import metadata
 
-root = Path("../outputs/v04")
+root = Path(os.environ.get("ADFUSION_BENCHMARK_ROOT", "../outputs/v04"))
 for k, d in json.loads((root / "sources.json").read_text()).items():
     if d["split"] != sys.argv[1] or len(sys.argv) > 2 and k not in sys.argv[2:]:
         continue
