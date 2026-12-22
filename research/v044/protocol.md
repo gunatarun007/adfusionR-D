@@ -1,0 +1,9 @@
+# Frozen natural-footage protocol
+
+Start at e5b5c9a6dbf7a296308e6a5c767992aa251a7c12. No engine edits or placement runs on these inputs before the freeze. Use one excerpt per recording. All 24 clips are five seconds, silent, normalized to 25 fps and at most 854 × 480. Independent here means distinct source videos, not independent locations. NASA footage and control rooms are overrepresented. No previous V0.4.1 source ID is reused.
+
+Use the strict mode in frozen.json with the default ALTO image, automatic ratio and no hand-selected geometry. Allow exactly one pass. Eligible means a plausible intended surface appears in the excerpt, even when blurred, partially occluded, leaving the frame or too small for reliable use. R21–24 are negative controls. Keep errors, cuts, difficult cases and missing detections in their original strata. The four negatives do not increase the success numerator.
+
+Score the selected physical target separately from a completed file. A pass requires the intended single physical aperture or panel, correct corner alignment and perspective, no material exposed old content or bezel intrusion, and stable attachment with plausible occlusion throughout the excerpt. Count ambiguous outcomes as failures. For rejections report the stage and inspect the reference diagnostic. No invented after frames. Review complete decoded timelines at native cadence and inspect the source and overlay at errors. Record any shortfall in human review.
+
+Measure motion relative to manually annotated corners on representative renders where observable. Distinguish sparse estimates from dense measurements. Report pixel instability, drift, foreground errors where observable, wall time, throughput and sampled memory. Use null for undefined measurements. A failed render has no valid ad jitter measurement. Publish only authorized research material and withhold uncertain third-party material. No tuning or second pass against this split.
