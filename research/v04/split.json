@@ -1,0 +1,49 @@
+{
+  "protocol": "First four seconds at 25 fps, maximum long edge 960, no cropping. First three IDs per mode development, remaining eligible held out. Additional negatives all held out. Eligibility from raw footage only, includes hard cases. Any rejection on a positive counts as miss. Require correct surface, containment, no visible leaks or drift. Report detection separately.",
+  "eligible": {
+    "replace": [
+      "P03",
+      "3007426",
+      "3360182",
+      "5086597",
+      "3633572"
+    ],
+    "horizontal": [
+      "K03",
+      "S02",
+      "F01",
+      "S04",
+      "K02",
+      "F03"
+    ],
+    "screen": [
+      "5659639",
+      "11999587",
+      "6586294",
+      "5571655",
+      "6771538",
+      "3290180"
+    ],
+    "product": [
+      "6177761",
+      "8472301",
+      "16069021",
+      "20246507",
+      "12692032"
+    ]
+  },
+  "negative": {
+    "replace": [
+      "P01"
+    ],
+    "horizontal": [
+      "O01"
+    ],
+    "screen": [
+      "F02"
+    ],
+    "product": [
+      "S03"
+    ]
+  }
+}
