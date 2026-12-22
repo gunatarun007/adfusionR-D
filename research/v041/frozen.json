@@ -1,0 +1,202 @@
+{
+  "B01": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": false,
+    "source": "https://images.nasa.gov/details/MSFC_2019NASADay_Storey",
+    "start": 12.5,
+    "duration": 2,
+    "description": "mostly hidden standing banner",
+    "sha256": "e46b739a8ad3c42c4993851ba0d1308451afd2645dd4238e5aa3600726d53d42"
+  },
+  "B02": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/MSFC_2019NASADay_Storey",
+    "start": 32.4,
+    "duration": 2.8,
+    "description": "stage banner",
+    "sha256": "8eb3dc3883986d153d2399476719481e6597cca53d910a9eb3319ee16d8579fe"
+  },
+  "B03": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/GRC-2019-CM-0114",
+    "start": 22,
+    "duration": 4,
+    "description": "printed science banners behind speaker",
+    "sha256": "74fad6ebb24a9889e4e86f4b72900de8c4077d8c382043c3be28c91b244586da"
+  },
+  "B04": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/GSFC_20180703_STEM_m12985_Fenway",
+    "start": 44,
+    "duration": 1.1,
+    "description": "oblique exhibit poster",
+    "sha256": "51b8e18a8bf5629466d00b3a889f2d0f8948b6986cf2c53734e2e621d8884a12"
+  },
+  "B05": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/GSFC_20180703_STEM_m12985_Fenway",
+    "start": 16,
+    "duration": 2.4,
+    "description": "stadium sign",
+    "sha256": "0ada18a8eef057d7f3f9462fe77db270ce526a67545b9333d55e792cf1bee169"
+  },
+  "B06": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/MSFC_2019NASADay_Storey",
+    "start": 109.8,
+    "duration": 1.9,
+    "description": "corridor art crossing",
+    "sha256": "8e2f6f1d6fd98b2fe030b4180624a4f2101b1335e90a4dd397e118497d2ac17e"
+  },
+  "B07": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": false,
+    "source": "https://images.nasa.gov/details/KSC-20190708-MH-GEB01_0001-Apollo_50th_Feds_Feeds_Families_Can_Poster_Competition-3225619",
+    "start": 21,
+    "duration": 1.3,
+    "description": "portrait on cylindrical can",
+    "sha256": "f5e40998325f101c9f501bed4846c6723bfc342f0d4990198c3056b2037750b6"
+  },
+  "B08": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/KSC-20190708-MH-GEB01_0001-Apollo_50th_Feds_Feeds_Families_Can_Poster_Competition-3225619",
+    "start": 36,
+    "duration": 3,
+    "description": "framed printed panel",
+    "sha256": "2c1b93dfac26d7bfb4ea20e81d3f7ef5d5e49637590b10835ab16237b93a7c60"
+  },
+  "B09": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/KSC-20190708-MH-GEB01_0001-Apollo_50th_Feds_Feeds_Families_Can_Poster_Competition-3225619",
+    "start": 57,
+    "duration": 3,
+    "description": "anniversary board with occlusion",
+    "sha256": "6113d9eb24fbcfa3ead7a14c928670b3b144df65a6fedff4ea8524b9cc23f2fe"
+  },
+  "B10": {
+    "mode": "replace",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/KSC-20190708-MH-GEB01_0001-Apollo_50th_Feds_Feeds_Families_Can_Poster_Competition-3225619",
+    "start": 76,
+    "duration": 3,
+    "description": "text panel close up",
+    "sha256": "93e5a0827b90abb2cf3a70f2d562453a9bdb9de77d1b800b55acda410be6c19c"
+  },
+  "D01": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 3,
+    "duration": 4,
+    "description": "multiscreen wall",
+    "sha256": "a691c4025b0c6f3226af5754cc522e883f6428e7b56eacff57eab7734a65fb5d"
+  },
+  "D02": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": false,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 18,
+    "duration": 3,
+    "description": "cropped projection at oblique angle",
+    "sha256": "96832aca901619aed3c1457a300ff9e5ba691263fed4bef76eb0ea0e9e0c63eb"
+  },
+  "D03": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 47.1,
+    "duration": 1.4,
+    "description": "monitors behind operators",
+    "sha256": "c575e231c103f98005ec35c6d4d6aa4f855906041b2d19e290e4ba5c1fc8c7a7"
+  },
+  "D04": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 72,
+    "duration": 3,
+    "description": "world map moving camera",
+    "sha256": "79cc3af74dc256bc85147966f5f5defc70766357888dbc36d7d96cfced90ab45"
+  },
+  "D05": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 121,
+    "duration": 4,
+    "description": "monitor array with people",
+    "sha256": "1ba9cc375cc02d1506bfad1a75b46b2ff0d69ba7a63fd92b967dbcd04684b0b0"
+  },
+  "D06": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/GRC-2019-CM-0114",
+    "start": 132,
+    "duration": 1.05,
+    "description": "laboratory workstation",
+    "sha256": "f3cc4351655da6f33259a4df3f2e223cb70f72de4ad0f36b95ccef3e1454ddbf"
+  },
+  "D07": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000184__Artemis-1_Flight-Control-Room_Simulation_B-roll_211101",
+    "start": 5,
+    "duration": 4,
+    "description": "projection and foreground monitors",
+    "sha256": "8079237694611110d692bd7a19734de05b44072a784e49ebf1941c481ca1abaf"
+  },
+  "D08": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 96,
+    "duration": 3,
+    "description": "dim room",
+    "sha256": "0501409b94376734b5e32a3541914de1502d278d023ec684e6ce3d927eed61a4"
+  },
+  "D09": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/GSFC_20180703_STEM_m12985_Fenway",
+    "start": 89,
+    "duration": 2,
+    "description": "dark stadium display changing playback",
+    "sha256": "9385bcbfbd5a2859d01e0c90fa6a8c6c2e439e52a59996f45991266f7897a55c"
+  },
+  "D10": {
+    "mode": "screen",
+    "split": "new",
+    "eligible": true,
+    "source": "https://images.nasa.gov/details/jsc2021m000790_JSC_MCC",
+    "start": 128,
+    "duration": 3,
+    "description": "oblique workstation screens",
+    "sha256": "b5802554f75356b08ff0b95d50a531a39a32877a62f6f33745b4d00a32aabe41"
+  }
+}
