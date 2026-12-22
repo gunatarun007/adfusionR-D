@@ -23,6 +23,6 @@ for k, x in records.items():
         == x["sha256"]
     )
 (root / "sources.json").write_text(json.dumps(records, indent=2))
-exec(
+exec(  # noqa: S102 - use the versioned local benchmark with an isolated output root
     Path("benchmark_beyond.py").read_text().replace("../outputs/v04", "../outputs/v045")
 )

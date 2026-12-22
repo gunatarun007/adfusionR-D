@@ -1,0 +1,10 @@
+{
+  "corner_mean_px": 0.5834565758705139,
+  "corner_max_px": 0.9129058122634888,
+  "mean_iou": 0.9695015400485083,
+  "drift_px": 0.4437176585197449,
+  "edge_step_rms_px": 0.08607316616572643,
+  "valid_edge_steps": 490.0,
+  "rectified_mae": 1.2751072580645162,
+  "peak_mask_pct": 3.9291
+}

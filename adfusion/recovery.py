@@ -106,14 +106,14 @@ def discover_sequence(src, n, mode, out):
             )
             edge, end = rim(frames[j], q, screen, close=True)
             records.append(
-                dict(
-                    frame=int(ids[j]),
-                    q=q.tolist(),
-                    votes=support,
-                    edge=edge,
-                    end=end,
-                    fit=s,
-                )
+                {
+                    "frame": int(ids[j]),
+                    "q": q.tolist(),
+                    "votes": support,
+                    "edge": edge,
+                    "end": end,
+                    "fit": s,
+                }
             )
             if support < 2 or s < 0.55 or edge < 0.86 or end < 0.5:
                 continue
@@ -125,7 +125,7 @@ def discover_sequence(src, n, mode, out):
             ranked.append((c.score + 0.055 * support + 0.16 * s + 0.08 * end, j, c))
     _, j, chosen = max(ranked, key=lambda x: x[0], default=(0, 0, None))
     (out / "discovery.json").write_text(
-        json.dumps(dict(reference=int(ids[j]), samples=records))
+        json.dumps({"reference": int(ids[j]), "samples": records})
     )
     diagnostic(
         out,
@@ -161,6 +161,23 @@ def sequence(src, n, index):
             yield i, frame
     finally:
         cap.release()
+
+
+def verify_shape(qs):
+    """Reject when an edge collapses independently of overall camera scale.
+
+    A conservative veto on completed tracks. Large genuine out-of-plane
+    rotations may also require abstention without independent depth evidence.
+    """
+    lengths = np.linalg.norm(np.roll(qs, -1, axis=1) - qs, axis=2)
+    if not np.isfinite(lengths).all() or lengths.min() < 1:
+        raise ValueError("Degenerate replacement track")
+    relative = lengths / np.median(lengths, axis=0)
+    scale = np.median(relative, axis=1, keepdims=True)
+    error = np.max(abs(relative / scale - 1), axis=1)
+    bad = np.flatnonzero(error > 0.08)
+    if len(bad):
+        raise ValueError(f"Ambiguous surface shape at frame {bad[0]}")
 
 
 def track(src, choice, ref, index, n, progress):
@@ -239,17 +256,18 @@ def track(src, choice, ref, index, n, progress):
                 f"Unverified exterior motion or physical perimeter at frame {i}"
             )
     qs, locked = stabilize(measured, predicted, confidence)
+    verify_shape(qs)
     matrices = np.array([cv.getPerspectiveTransform(qs[index], t) for t in qs])
     return (
         matrices,
         quality,
         qs,
-        dict(
-            reference=index,
-            locked=bool(locked),
-            recoveries=recovered,
-            confidence=round(float(np.median(confidence)), 3),
-        ),
+        {
+            "reference": index,
+            "locked": bool(locked),
+            "recoveries": recovered,
+            "confidence": round(float(np.median(confidence)), 3),
+        },
     )
 
 

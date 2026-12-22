@@ -1,0 +1,37 @@
+id,eligible,creator,mode,proposal_count,candidate,selected,reference,state,verdict,reason,rss_mb,elapsed_s,infrastructure_retry_s,worker_fps,corner_mean_px,corner_max_px,mean_iou,drift_px,edge_step_rms_px,valid_edge_steps,rectified_mae,peak_mask_pct
+R01,True,,screen,6,True,True,62,done,pass,,435,20.99,,6.172,0.7356,1.7684,0.9958,0.8739,0.2663,378.0,0.3921,0.0
+R02,True,,screen,5,True,True,0,rejected,rejected,Unverified exterior motion or physical perimeter at frame 47,280,5.08,,,,,,,,,,
+R03,True,,screen,1,True,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,304,3.96,,,,,,,,,,
+R04,True,,screen,6,True,True,62,done,pass,,335,8.48,,15.741,0.7502,1.419,0.9829,0.4443,0.122,488.0,0.4823,0.0052
+R05,True,,screen,26,True,True,0,done,pass,,334,10.24,,13.026,0.8122,1.789,0.9831,0.7197,0.0853,496.0,0.4808,0.0
+R06,True,,screen,15,True,True,124,done,pass,,332,11.46,,11.404,0.7711,1.5202,0.9705,0.5521,0.0669,496.0,1.2334,0.0737
+R07,True,,screen,21,True,True,124,rejected,rejected,Unverified exterior motion or physical perimeter at frame 75,277,6.23,,,,,,,,,,
+R08,True,,screen,25,True,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,275,6.55,3.34,,,,,,,,,
+R09,True,,screen,0,False,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,211,6.84,,,,,,,,,,
+R10,True,,screen,1,True,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,276,5.85,,,,,,,,,,
+R11,True,,screen,24,True,True,124,done,pass,,337,12.04,,11.041,0.8068,1.345,0.9462,0.4841,0.0451,496.0,1.0843,0.0736
+R12,True,,screen,36,True,True,124,done,pass,,334,12.0,,11.074,0.9744,2.6142,0.961,0.3897,0.0498,496.0,0.9351,0.0
+R13,True,,screen,14,True,True,62,rejected,rejected,Ambiguous surface shape at frame 75,203,8.29,,,,,,,,,,
+R14,True,,screen,0,False,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,274,6.54,2.64,,,,,,,,,
+R15,True,,replace,3,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,210,5.79,,,,,,,,,,
+R16,True,,replace,8,True,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,214,4.68,,,,,,,,,,
+R17,True,,replace,9,True,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,208,5.0,,,,,,,,,,
+R18,True,,replace,0,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,213,3.85,,,,,,,,,,
+R19,True,,replace,4,True,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,207,7.38,6.16,,,,,,,,,
+R20,True,,replace,0,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,200,5.63,8.64,,,,,,,,,
+R21,False,,screen,7,False,False,,rejected,correct rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,275,4.44,,,,,,,,,,
+R22,False,,screen,0,False,False,,rejected,correct rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,208,4.51,,,,,,,,,,
+R23,False,,replace,0,False,False,,rejected,correct rejection,No reliable replace candidate. Check the excluded regions and active boundaries.,246,4.35,,,,,,,,,,
+R24,False,,replace,0,False,False,,rejected,correct rejection,No reliable replace candidate. Check the excluded regions and active boundaries.,316,3.1,,,,,,,,,,
+H01,True,True,screen,8,True,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,273,6.76,,,,,,,,,,
+H02,True,True,screen,0,False,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,199,3.13,,,,,,,,,,
+H03,True,True,screen,0,False,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,263,3.6,,,,,,,,,,
+H04,True,True,replace,0,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,291,3.72,,,,,,,,,,
+H05,True,True,replace,1,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,264,3.39,,,,,,,,,,
+H06,True,True,replace,0,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,273,3.44,,,,,,,,,,
+H07,True,True,replace,0,False,False,,rejected,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,196,3.42,,,,,,,,,,
+H08,True,False,screen,0,False,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,203,5.36,,,,,,,,,,
+H09,True,False,screen,0,False,False,,rejected,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,195,2.83,,,,,,,,,,
+H10,True,False,screen,16,True,True,62,rejected,rejected,Unverified exterior motion or physical perimeter at frame 63,201,4.83,,,,,,,,,,
+H11,False,False,screen,1,False,False,,rejected,correct rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,207,4.78,,,,,,,,,,
+H12,False,False,screen,0,False,False,,rejected,correct rejection,No reliable screen candidate. Check the excluded regions and active boundaries.,229,3.41,,,,,,,,,,

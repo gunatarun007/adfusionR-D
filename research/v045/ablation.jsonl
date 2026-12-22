@@ -1,0 +1,59 @@
+{"id": "R01", "i": 0, "count": 12, "semantic": 0.5834, "anchors": true, "rim": true, "channels": [0.9, 0.85, 0.69]}
+{"id": "R01", "i": 2, "count": 14, "semantic": 0.6045, "anchors": true, "rim": false, "channels": [0.76, 0.79, 0.0]}
+{"id": "R01", "i": 31, "count": 21, "semantic": 0.6112, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R01", "i": 62, "count": 22, "semantic": 0.552, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R01", "i": 93, "count": 28, "semantic": 0.5425, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R01", "i": 124, "count": 26, "semantic": 0.5704, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R02", "i": 0, "count": 11, "semantic": 0.6853, "anchors": true, "rim": false, "channels": [0.93, 0.0, 0.54]}
+{"id": "R02", "i": 31, "count": 12, "semantic": 0.6972, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R02", "i": 62, "count": 36, "semantic": 0.7402, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R02", "i": 93, "count": 1, "semantic": 0.7018, "anchors": true, "rim": false, "channels": [0.0, 0.0, 0.0]}
+{"id": "R02", "i": 124, "count": 6, "semantic": 0.7728, "anchors": true, "rim": false, "channels": [0.86, 0.0, 0.0]}
+{"id": "R04", "i": 0, "count": 12, "semantic": 0.1227, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 0.79, 1.0, 0.91]}
+{"id": "R04", "i": 31, "count": 8, "semantic": 0.1002, "anchors": true, "rim": true, "raw_person": 0.0001, "change": 0.4797, "combined": 0.0016, "rim_fraction": [1.0, 0.91, 1.0, 1.0]}
+{"id": "R04", "i": 62, "count": 15, "semantic": 0.112, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.4787, "combined": 0.2785, "rim_fraction": [1.0, 1.0, 1.0, 0.96]}
+{"id": "R04", "i": 82, "count": 11, "semantic": 0.1173, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.4925, "combined": 0.3875, "rim_fraction": [1.0, 0.85, 1.0, 1.0]}
+{"id": "R04", "i": 93, "count": 18, "semantic": 0.1106, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.4453, "combined": 0.2655, "rim_fraction": [1.0, 0.82, 1.0, 0.98]}
+{"id": "R04", "i": 124, "count": 11, "semantic": 0.118, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.3991, "combined": 0.1135, "rim_fraction": [1.0, 0.84, 1.0, 1.0]}
+{"id": "R11", "i": 0, "count": 46, "semantic": 0.252, "anchors": true, "rim": true, "channels": [0.76, 0.76, 0.76], "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 0.8, 1.0, 1.0]}
+{"id": "R11", "i": 31, "count": 42, "semantic": 0.2451, "anchors": true, "rim": true, "channels": [0.76, 0.76, 0.76], "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 0.8, 1.0, 1.0]}
+{"id": "R11", "i": 62, "count": 22, "semantic": 0.2538, "anchors": true, "rim": true, "channels": [0.76, 0.76, 0.76], "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 0.8, 1.0, 1.0]}
+{"id": "R11", "i": 93, "count": 21, "semantic": 0.2601, "anchors": true, "rim": true, "channels": [0.76, 0.76, 0.76], "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 0.79, 1.0, 1.0]}
+{"id": "R11", "i": 124, "count": 26, "semantic": 0.2401, "anchors": true, "rim": true, "channels": [0.76, 0.76, 0.76], "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 0.8, 1.0, 1.0]}
+{"id": "R13", "i": 0, "count": 18, "semantic": 0.0301, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 1.0, 0.95, 1.0]}
+{"id": "R13", "i": 31, "count": 16, "semantic": 0.0281, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.0, "combined": 0.0, "rim_fraction": [1.0, 1.0, 0.96, 1.0]}
+{"id": "R13", "i": 62, "count": 20, "semantic": 0.0236, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.0005, "combined": 0.0, "rim_fraction": [1.0, 1.0, 0.88, 1.0]}
+{"id": "R13", "i": 83, "count": 7, "semantic": 0.0039, "anchors": true, "rim": true, "raw_person": 0.0403, "change": 0.13, "combined": 0.1002, "rim_fraction": [0.96, 0.61, 0.81, 1.0]}
+{"id": "R13", "i": 93, "count": 4, "semantic": 0.0102, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.0514, "combined": 0.0001, "rim_fraction": [1.0, 1.0, 0.94, 1.0]}
+{"id": "R13", "i": 124, "count": 9, "semantic": 0.0055, "anchors": true, "rim": true, "raw_person": 0.0, "change": 0.012, "combined": 0.0082, "rim_fraction": [1.0, 1.0, 0.72, 1.0]}
+{"id": "R15", "i": 0, "count": 0, "semantic": 0.2576, "geometry_only": 1}
+{"id": "R15", "i": 31, "count": 2, "semantic": 0.2174, "geometry_only": 6}
+{"id": "R15", "i": 62, "count": 2, "semantic": 0.2094, "geometry_only": 20}
+{"id": "R15", "i": 93, "count": 0, "semantic": 0.0312, "geometry_only": 22}
+{"id": "R15", "i": 124, "count": 0, "semantic": 0.0162, "geometry_only": 16}
+{"id": "R16", "i": 0, "count": 0, "semantic": 0.0102, "geometry_only": 82}
+{"id": "R16", "i": 31, "count": 0, "semantic": 0.0196, "geometry_only": 8}
+{"id": "R16", "i": 62, "count": 11, "semantic": 0.0825, "geometry_only": 54}
+{"id": "R16", "i": 93, "count": 5, "semantic": 0.043, "geometry_only": 29}
+{"id": "R16", "i": 124, "count": 0, "semantic": 0.0408, "geometry_only": 27}
+{"id": "R17", "i": 0, "count": 3, "semantic": 0.0112, "geometry_only": 64, "anchors": true, "rim": true}
+{"id": "R17", "i": 31, "count": 2, "semantic": 0.0139, "geometry_only": 28, "anchors": false, "rim": false}
+{"id": "R17", "i": 62, "count": 0, "semantic": 0.0039, "geometry_only": 20, "anchors": false, "rim": false}
+{"id": "R17", "i": 93, "count": 13, "semantic": 0.0501, "geometry_only": 29, "anchors": false, "rim": false}
+{"id": "R17", "i": 124, "count": 0, "semantic": 0.0129, "geometry_only": 29, "anchors": false, "rim": false}
+{"id": "R18", "i": 0, "count": 0, "semantic": 0.0, "geometry_only": 0}
+{"id": "R18", "i": 31, "count": 0, "semantic": 0.0, "geometry_only": 3}
+{"id": "R18", "i": 62, "count": 0, "semantic": 0.0007, "geometry_only": 1}
+{"id": "R18", "i": 93, "count": 0, "semantic": 0.0, "geometry_only": 0}
+{"id": "R18", "i": 124, "count": 0, "semantic": 0.0, "geometry_only": 0}
+{"id": "R19", "i": 0, "count": 1, "semantic": 0.0719, "geometry_only": 279, "anchors": true, "rim": false}
+{"id": "R19", "i": 3, "count": 0, "semantic": 0.0615, "geometry_only": 243, "anchors": true, "rim": false}
+{"id": "R19", "i": 31, "count": 1, "semantic": 0.1065, "geometry_only": 491, "anchors": true, "rim": false}
+{"id": "R19", "i": 62, "count": 1, "semantic": 0.1335, "geometry_only": 335, "anchors": true, "rim": false}
+{"id": "R19", "i": 93, "count": 1, "semantic": 0.1239, "geometry_only": 283, "anchors": true, "rim": false}
+{"id": "R19", "i": 124, "count": 0, "semantic": 0.1327, "geometry_only": 599, "anchors": true, "rim": false}
+{"id": "R20", "i": 0, "count": 0, "semantic": 0.033, "geometry_only": 1}
+{"id": "R20", "i": 31, "count": 0, "semantic": 0.0099, "geometry_only": 2}
+{"id": "R20", "i": 62, "count": 0, "semantic": 0.0048, "geometry_only": 3}
+{"id": "R20", "i": 93, "count": 0, "semantic": 0.0051, "geometry_only": 1}
+{"id": "R20", "i": 124, "count": 0, "semantic": 0.0032, "geometry_only": 0}

@@ -1,0 +1,182 @@
+{
+ "R01": [
+  true,
+  true,
+  "pass"
+ ],
+ "R02": [
+  true,
+  true,
+  "rejected"
+ ],
+ "R03": [
+  true,
+  false,
+  "rejected"
+ ],
+ "R04": [
+  true,
+  true,
+  "pass"
+ ],
+ "R05": [
+  true,
+  true,
+  "pass"
+ ],
+ "R06": [
+  true,
+  true,
+  "pass"
+ ],
+ "R07": [
+  true,
+  true,
+  "rejected"
+ ],
+ "R08": [
+  true,
+  false,
+  "rejected"
+ ],
+ "R09": [
+  false,
+  false,
+  "rejected"
+ ],
+ "R10": [
+  true,
+  false,
+  "rejected"
+ ],
+ "R11": [
+  true,
+  true,
+  "pass"
+ ],
+ "R12": [
+  true,
+  true,
+  "pass"
+ ],
+ "R13": [
+  true,
+  true,
+  "rejected"
+ ],
+ "R14": [
+  false,
+  false,
+  "rejected"
+ ],
+ "R15": [
+  false,
+  false,
+  "rejected"
+ ],
+ "R16": [
+  true,
+  false,
+  "rejected"
+ ],
+ "R17": [
+  true,
+  false,
+  "rejected"
+ ],
+ "R18": [
+  false,
+  false,
+  "rejected"
+ ],
+ "R19": [
+  true,
+  false,
+  "rejected"
+ ],
+ "R20": [
+  false,
+  false,
+  "rejected"
+ ],
+ "R21": [
+  false,
+  false,
+  "correct rejection"
+ ],
+ "R22": [
+  false,
+  false,
+  "correct rejection"
+ ],
+ "R23": [
+  false,
+  false,
+  "correct rejection"
+ ],
+ "R24": [
+  false,
+  false,
+  "correct rejection"
+ ],
+ "H01": [
+  true,
+  false,
+  "rejected"
+ ],
+ "H02": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H03": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H04": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H05": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H06": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H07": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H08": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H09": [
+  false,
+  false,
+  "rejected"
+ ],
+ "H10": [
+  true,
+  true,
+  "rejected"
+ ],
+ "H11": [
+  false,
+  false,
+  "correct rejection"
+ ],
+ "H12": [
+  false,
+  false,
+  "correct rejection"
+ ]
+}
