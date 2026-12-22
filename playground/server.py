@@ -80,6 +80,8 @@ def worker(key):
             last["surface"] = json.loads((folder / "surface.json").read_text())
         if (folder / "geometry.json").exists():
             last["geometry"] = json.loads((folder / "geometry.json").read_text())
+        if last.get("state") == "done" and last.get("method") in ("screen", "replace"):
+            last["creative"] = json.loads((folder / "creative.json").read_text())
         job.update(last)
     except (OSError, RuntimeError, ValueError, sp.SubprocessError):
         job.update(
@@ -115,7 +117,13 @@ def upload(video: UploadFile):
 
 
 @app.post("/api/clips/{key}/generate")
-def generate(key: str, art: UploadFile | None = None, mode: str = Form("wall")):
+def generate(
+    key: str,
+    art: UploadFile | None = None,
+    mode: str = Form("wall"),
+    variants: list[UploadFile] | None = None,
+    ratio: str = Form(""),
+):
     from adfusion.opportunities import MODES
 
     if mode not in MODES:
@@ -126,8 +134,24 @@ def generate(key: str, art: UploadFile | None = None, mode: str = Form("wall")):
             raise HTTPException(409, "This clip has already been submitted.")
         if not MODEL.exists():
             raise HTTPException(503, "Missing local PPHumanSeg model.")
-        if art:
-            blob = art.file.read()
+        from adfusion.creative import parse_ratio
+
+        try:
+            parse_ratio(ratio)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        uploads = ([art] if art else []) + (variants or [])
+        if len(uploads) > 6 or (variants and not art):
+            raise HTTPException(422, "Select one to six artwork formats.")
+        if (ratio or variants) and mode not in ("screen", "replace", "auto"):
+            raise HTTPException(
+                422, "Artwork formats and ratio overrides require a replacement mode."
+            )
+        images = []
+        for item in uploads:
+            blob = item.file.read(16 * 1024 * 1024 + 1)
+            if len(blob) > 16 * 1024 * 1024:
+                raise HTTPException(422, "Each image must be at most 16 MiB.")
             if not blob.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8")):
                 raise HTTPException(422, "Artwork must be a PNG or JPEG.")
             img = cv.imdecode(np.frombuffer(blob, np.uint8), cv.IMREAD_UNCHANGED)
@@ -140,8 +164,18 @@ def generate(key: str, art: UploadFile | None = None, mode: str = Form("wall")):
                     422,
                     "Use an opaque 8-bit PNG or JPEG. Transparent artwork is unsupported.",
                 )
-            if not cv.imwrite(str(RUNS / key / "art.png"), img):
+            if min(img.shape[:2]) < 2 or img.shape[0] * img.shape[1] > 12000000:
+                raise HTTPException(
+                    422, "Use artwork between 2 pixels per side and 12 megapixels."
+                )
+            images.append(img)
+        for i, img in enumerate(images):
+            filename = "art.png" if i == 0 else f"format-{i - 1}.png"
+            if not cv.imwrite(str(RUNS / key / filename), img):
                 raise HTTPException(500, "Could not store artwork.")
+        (RUNS / key / "formats.json").write_text(
+            json.dumps({"extra": max(0, len(images) - 1), "ratio": ratio})
+        )
         (RUNS / key / "mode.txt").write_text(mode)
         job.update(state="queued", stage="Waiting for the local engine")
         pool.submit(worker, key)
@@ -183,6 +217,8 @@ def media(key: str, kind: str, download: bool = False):
         "geometry"
     ):
         return FileResponse(RUNS / key / (kind + ".jpg"), media_type="image/jpeg")
+    if kind == "adapted" and job.get("creative"):
+        return FileResponse(RUNS / key / "adapted.png", media_type="image/png")
     if kind == "surface" and job.get("surface"):
         return FileResponse(RUNS / key / "surface.png", media_type="image/png")
     if kind not in FILES or (kind != "original" and job["state"] != "done"):

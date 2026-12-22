@@ -1,6 +1,10 @@
+# AdFusion V0.4.2 · Dynamic creative adaptation
+
+This experimental branch fits brand artwork to existing panels after tracking. See [four paired evaluations and limitations](research/v042/report.md), [measurements](research/v042/metrics.csv) and [Playground setup](playground/README.md). Start with .\start.cmd on port 17342. Automatic layout affects screen and print replacements only. The earlier research summaries follow.
+
 # AdFusion V0.4.1 · Unified replacement research
 
-Use [the evaluation and failure log](research/v041/report.md), [frozen excerpts](research/v041/frozen.json) and [Playground setup](playground/README.md). The experimental launcher uses port 17341. The stable wall path is still available. Product and horizontal experiments remain frozen.
+Use [the evaluation and failure log](research/v041/report.md), [frozen excerpts](research/v041/frozen.json) and [Playground setup](playground/README.md). The V0.4.1 launcher used port 17341. The stable wall path is still available. Product and horizontal experiments remain frozen.
 
 The two replacement modes share proposal generation, registration and foreground handling. Select **Billboard or poster** for reflected light or **TV or monitor** for emission. Avoid cuts and targets outside the frame. Review the aperture, bezel and foreground throughout each output before use. A successful render does not certify a correct placement.
 

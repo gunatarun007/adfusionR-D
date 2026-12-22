@@ -1,0 +1,22 @@
+{
+  "3007426": {
+    "fixed_ms": 15.18,
+    "adaptive_ms": 35.91,
+    "delta_ms": 20.73
+  },
+  "6586294": {
+    "fixed_ms": 34.68,
+    "adaptive_ms": 75.12,
+    "delta_ms": 40.44
+  },
+  "5659639": {
+    "fixed_ms": 45.29,
+    "adaptive_ms": 85.64,
+    "delta_ms": 40.35
+  },
+  "5571655": {
+    "fixed_ms": 41.95,
+    "adaptive_ms": 78.01,
+    "delta_ms": 36.06
+  }
+}

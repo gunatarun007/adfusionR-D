@@ -85,12 +85,18 @@ def shutter(velocity):
 
 
 class Print:
-    def __init__(self, art, quads):
+    def __init__(self, art, quads, *, fitted=False):
         # One resolution for the shot avoids discrete mip changes.
         w, h = np.median(
             np.linalg.norm(quads[:, [1, 3]] - quads[:, 0:1], axis=2), axis=0
         )
         w, h = np.maximum(2, np.rint([w * 2, h * 2]).astype(int))
+        if fitted:
+            # Keep the rectified aspect until the actual projective warp.
+            scale = min(1.0, max(w / art.shape[1], h / art.shape[0]))
+            w, h = np.maximum(
+                2, np.rint(np.array(art.shape[1::-1]) * scale).astype(int)
+            )
         ink = cv.resize(art, (w, h), interpolation=cv.INTER_AREA).astype("float32")
         self.rgb = 255 * (0.035 + 0.845 * (ink / 255) ** 2.2) ** (1 / 2.2)
         self.rect = np.float32(

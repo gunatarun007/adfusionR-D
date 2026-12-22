@@ -1,0 +1,5 @@
+id,frames,ratio,confidence,old_ratio_proxy,old_aspect_error_pct,new_max_aspect_error_pct,mean_alpha_area_pct,content_crop_pct,old_rectified_mae,new_rectified_mae,max_corner_change_px,old_mean_occlusion,new_mean_occlusion,adaptation_ms,worker_seconds
+3007426,100,1.3076,0.392,1.00395,30.2448,0.0233,99.9997,0,0.1932,0.16103,0.0,0.002009026867706325,0.0020050297039551877,30.36,10.631
+6586294,100,1.76374,0.803,1.94423,9.2838,0.268,100.0001,0,0.13788,0.10817,0.0,0.0,0.0,56.5,11.673
+5659639,100,1.81385,0.917,1.85171,2.0445,0.2763,100.0008,0,0.0,0.0,0.0,0.0,0.0,59.1,14.155
+5571655,100,1.69912,0.928,1.56434,8.6158,0.1873,100.0,0,0.03457,0.02736,0.0,0.0,0.0,54.84,11.411

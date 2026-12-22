@@ -312,8 +312,30 @@ function Diagnostics({ job }) {
     </details>
   );
 }
+function Creative({job,files}) {
+  const c=job.creative;
+  return <section className="card mt-5 grid gap-5 md:grid-cols-2 items-center p-6">
+    <a href={url(job,"adapted")} target="_blank" rel="noreferrer">
+      <img className="max-h-64 w-full object-contain" alt="Adapted artwork" src={url(job,"adapted")} />
+    </a>
+    <div className="grid gap-2 text-sm min-w-0">
+      <h2 className="text-lg font-semibold">Adapted artwork</h2>
+      <div className="truncate">{files[c.selected-1]?.name || "ALTO"} · Format {c.selected} of {c.formats}</div>
+      <div>{c.layout} · {c.canvas_px.join(" × ")} px</div>
+      <div>Projected surface · {c.apparent_px.join(" × ")} px average edges</div>
+      <div>Estimated ratio · {c.estimated.toFixed(3)} ∶ 1 · {pct(c.confidence)} confidence</div>
+      <div className="text-slate-600">{c.method}</div>
+      {c.override ? <b>Manual ratio applied · {c.ratio.toFixed(3)} ∶ 1</b> :
+        c.confidence<.45 && <p className="text-amber-800">Uncertain perspective. Use a known width-to-height ratio for a closer fit.</p>}
+    </div>
+  </section>
+}
+
 function App() {
+  const [ratio,setRatio]=useState("");
+  const [variants,setVariants]=useState([]);
   const [placement, setPlacement] = useState("wall");
+  const adaptive=["auto","screen","replace"].includes(placement);
   const [job, J] = useState(null),
     [name, N] = useState(""),
     [ad, A] = useState(null),
@@ -380,6 +402,10 @@ function App() {
     const data = new FormData();
     data.append("mode", placement);
     if (ad) data.append("art", ad);
+    if(adaptive){
+      if(ratio.trim()) data.append("ratio",ratio.trim());
+      variants.forEach(f=>data.append("variants",f));
+    }
     try {
       await request("/api/clips/" + job.key + "/generate", {
         method: "POST",
@@ -396,7 +422,7 @@ function App() {
     const key = job?.key;
     J(null);
     N("");
-    A(null);
+    A(null);setVariants([]);setRatio("");
     E("");
     if (key)
       await request("/api/clips/" + key, { method: "DELETE" }).catch(() =>
@@ -413,7 +439,7 @@ function App() {
               <Layers />
             </div>
             <strong>AdFusion</strong>
-            <span className="version">v0.4.1 research</span>
+            <span className="version">v0.4.2 research</span>
           </div>
           <div className="local flex items-center gap-2">
             <i /> Local engine
@@ -530,7 +556,7 @@ function App() {
                 <button
                   disabled={busy || (!!job && state !== "ready")}
                   aria-label="Restore ALTO"
-                  onClick={() => A(null)}
+                  onClick={() => {A(null);setVariants([])}}
                 >
                   <X />
                 </button>
@@ -540,12 +566,15 @@ function App() {
             </div>
             <input
               hidden
-              id="art"
+              id="art" multiple={adaptive}
               type="file"
               ref={art}
               accept="image/png,image/jpeg"
               onChange={(e) => {
-                A(e.target.files[0] || null);
+                const files=Array.from(e.target.files);
+                if(files.length>6){E("Choose up to six formats.");e.target.value="";return;}
+                A(files[0] || null);
+                setVariants(files.slice(1));
                 E("");
                 e.target.value = "";
               }}
@@ -556,9 +585,16 @@ function App() {
               onClick={() => art.current.click()}
             >
               <Upload />
-              Upload image
+              {adaptive?"Upload brand formats":"Upload image"}
             </button>
-            <p className="hint">Opaque PNG or JPG</p>
+            <p className="hint">{adaptive?"1–6 opaque PNG or JPG files":"Opaque PNG or JPG"}</p>
+            {adaptive && <>
+              {variants.length>0 && <ul className="text-xs text-slate-600">{variants.map((f,i)=><li key={i} className="truncate">{i+2}. {f.name}</li>)}</ul>}
+              <label className="grid gap-2 text-sm font-medium mt-3">Surface aspect ratio
+                <input className="border border-emerald-900/20 rounded-xl p-3 w-full" disabled={busy || (!!job && state!=="ready")} placeholder="Auto-detect or enter 16:9" value={ratio} onChange={e=>setRatio(e.target.value)} />
+              </label>
+              <p className="hint">Width to height · Applies to replacement surfaces</p>
+            </>}
             <div className="mt-auto pt-5">
               {running && (
                 <div role="status">
@@ -639,6 +675,7 @@ function App() {
             </div>
           </div>
         )}
+        {job?.creative && <Creative job={job} files={[ad,...variants]} />}
         {job?.surface && (
           <details className="card diag" open={state === "rejected"}>
             <summary className="flex items-center gap-3">

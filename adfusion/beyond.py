@@ -34,29 +34,6 @@ def aligned(src, choice, ref, n, progress):
     return H, Q, qs
 
 
-def artwork(art, q):
-    # Contain the full creative and extend its background over a wide display.
-    a = np.linalg.norm(q[1] - q[0]) / max(1, np.linalg.norm(q[3] - q[0]))
-    h, w = art.shape[:2]
-    width = max(w, int(h * a))
-    height = max(h, int(w / a))
-    if max(width, height) > 2048:
-        scale = 2048 / max(width, height)
-        art = cv.resize(
-            art,
-            (max(1, int(w * scale)), max(1, int(h * scale))),
-            interpolation=cv.INTER_AREA,
-        )
-        width, height = int(width * scale), int(height * scale)
-        h, w = art.shape[:2]
-    y, x = (height - h) // 2, (width - w) // 2
-    base = cv.resize(art, (width, height))
-    base = cv.GaussianBlur(cv.resize(base, (40, 40)), (0, 0), 6)
-    base = cv.resize(base, (width, height))
-    base[y : y + h, x : x + w] = art
-    return base
-
-
 def carton(patch, points, art, light):
     # Perspective-projected 3D cuboid, floor footprint, soft cast and contact shadows.
     size = patch.shape[1::-1]
@@ -121,8 +98,11 @@ def compose(src, artfile, out, person, rate, progress, mode):
     H, Q, qs = aligned(src, choice, ref, n, progress)
     mode = choice.mode
     if mode in ("screen", "replace"):
-        art = artwork(art, choice.q)
-    printlayer = Print(art, qs)
+        from .creative import prepare
+
+        progress("Adapting creative to the rectified surface")
+        art = prepare(art, choice.q, ref.shape, out)
+    printlayer = Print(art, qs, fitted=mode in ("screen", "replace"))
     hybrid = Hybrid(person)
     coverage = []
     changes = []

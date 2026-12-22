@@ -1,6 +1,12 @@
-# Local research playground · V0.4.1 experimental
+# Local research playground · V0.4.2 experimental
 
-From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17341](http://127.0.0.1:17341/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17342](http://127.0.0.1:17342/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+
+## Adaptive artwork
+
+Choose **Billboard or poster · Print** or **TV or monitor · Illuminated**. In automatic mode, adaptation runs only if the selected placement is a replacement. Select one to six opaque PNG or JPEG brand formats together, up to 16 MiB and 12 megapixels each. With multiple formats the closest width-to-height ratio wins. A single image may be rearranged across a blank horizontal gutter. Supply approved variants for a fixed brand layout.
+
+Leave Surface aspect ratio blank for automatic estimation. To override it before generation, enter a decimal or a width-to-height pair such as 9:16, 1:1 or 21:9. Manual ratios range from 1:32 to 32:1. A completed replacement shows the selected format, mean projected edge lengths in pixels, estimated ratio, confidence and a clickable flat preview. Perspective is applied in the video. Use Reset to rerun with a different ratio. The estimate does not establish dimensions in centimetres.
 
 ## Replacement modes
 
