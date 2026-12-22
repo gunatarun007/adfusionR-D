@@ -267,6 +267,7 @@ function Geometry({job}) {
 function Diagnostics({ job }) {
   let d = job || {};
   const values = [
+    ["Method", d.method],
     ["Processing time", d.seconds != null ? d.seconds.toFixed(2) + " s" : "—"],
     ["Processing FPS", d.fps?.toFixed(2)],
     ["Peak Python memory", d.memory && Math.round(d.memory) + " MB"],
@@ -312,6 +313,7 @@ function Diagnostics({ job }) {
   );
 }
 function App() {
+  const [placement, setPlacement] = useState("wall");
   const [job, J] = useState(null),
     [name, N] = useState(""),
     [ad, A] = useState(null),
@@ -376,6 +378,7 @@ function App() {
     B(true);
     E("");
     const data = new FormData();
+    data.append("mode", placement);
     if (ad) data.append("art", ad);
     try {
       await request("/api/clips/" + job.key + "/generate", {
@@ -410,7 +413,7 @@ function App() {
               <Layers />
             </div>
             <strong>AdFusion</strong>
-            <span className="version">v0.3.5</span>
+            <span className="version">v0.4 research</span>
           </div>
           <div className="local flex items-center gap-2">
             <i /> Local engine
@@ -505,6 +508,16 @@ function App() {
               <ImagePlus />
               Advertisement
             </div>
+            <label className="grid gap-2 text-sm font-medium">Placement mode
+              <select className="border border-emerald-900/20 bg-white rounded-xl p-3 w-full" value={placement} disabled={busy || (!!job && state !== "ready")} onChange={e=>setPlacement(e.target.value)}>
+                <option value="auto">Automatic</option>
+                <option value="wall">Wall placement</option>
+                <option value="replace">Advertisement replacement</option>
+                <option value="horizontal">Horizontal surface</option>
+                <option value="screen">Screen replacement</option>
+                <option value="product">Physical product — Experimental</option>
+              </select>
+            </label>
             <div className="creative">
               <img src={src} alt="Advertisement preview" />
               <div className="min-w-0">
@@ -619,7 +632,7 @@ function App() {
               <p>{err || job.reason}</p>
               {state === "rejected" && (
                 <p>
-                  Try a continuous shot with a clear wall and stable background details. No ad was
+                  Try a continuous shot with a clear surface and stable background details. No ad was
                   inserted.
                 </p>
               )}
@@ -633,13 +646,13 @@ function App() {
             </summary>
             <div className="inside">
               <div className="flex flex-wrap gap-5 mb-4 text-sm">
-                {[["#269440","Wall"],["#d44242","Excluded"],["#dbad00","Candidates"],["#176aff","Selected"]].map(([color,label])=>
+                {[["#269440","Surface"],["#d44242","Excluded"],["#dbad00","Candidates"],["#176aff","Selected"]].map(([color,label])=>
                   <span key={label} className="flex items-center gap-2"><span style={{backgroundColor:color,width:12,height:12,borderRadius:3}}/>{label}</span>)}
               </div>
               <a href={url(job,"surface")} target="_blank" rel="noreferrer">
-                <img src={url(job,"surface")} className="w-full rounded-xl" alt="Wall regions and candidate poster outlines on the reference frame" />
+                <img src={url(job,"surface")} className="w-full rounded-xl" alt="Surface regions and candidate outlines on the reference frame" />
               </a>
-              <p>Reference frame · {job.surface.planes} wall regions · {job.surface.candidates.length} sample candidates</p>
+              <p>Reference frame · {job.surface.planes} regions · {job.surface.candidates.length} sample candidates</p>
               {Object.entries(job.surface.reasons).map(([reason,count])=>
                 <div key={reason} className="flex justify-between gap-3 mt-2 text-sm"><span>{reason}</span><strong>{count.toLocaleString()}</strong></div>)}
             </div>

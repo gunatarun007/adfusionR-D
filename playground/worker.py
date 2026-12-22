@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import psutil
 
-from adfusion.motion import process
+from adfusion.beyond import run as place
 
 from .media import ALTO, MODEL, audio_hash, metadata
 
@@ -33,15 +33,15 @@ def run(folder):
     art = folder / "art.png"
     meta = json.loads((folder / "source.json").read_text())
     try:
-        process(
+        mode_path = folder / "mode.txt"
+        place(
             src,
             art if art.exists() else ALTO,
             folder,
-            "robust",
             MODEL,
-            playground=True,
-            progress=progress,
-            source_rate=meta["rate"],
+            meta["rate"],
+            progress,
+            mode_path.read_text() if mode_path.exists() else "wall",
         )
     except ValueError as exc:
         event(state="rejected", reason=str(exc), **stats())

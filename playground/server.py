@@ -11,7 +11,7 @@ from threading import Lock
 
 import cv2 as cv
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request, UploadFile
+from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -115,7 +115,11 @@ def upload(video: UploadFile):
 
 
 @app.post("/api/clips/{key}/generate")
-def generate(key: str, art: UploadFile | None = None):
+def generate(key: str, art: UploadFile | None = None, mode: str = Form("wall")):
+    from adfusion.opportunities import MODES
+
+    if mode not in MODES:
+        raise HTTPException(422, "Unknown placement mode")
     with lock:
         job = find(key)
         if job["state"] != "ready":
@@ -138,6 +142,7 @@ def generate(key: str, art: UploadFile | None = None):
                 )
             if not cv.imwrite(str(RUNS / key / "art.png"), img):
                 raise HTTPException(500, "Could not store artwork.")
+        (RUNS / key / "mode.txt").write_text(mode)
         job.update(state="queued", stage="Waiting for the local engine")
         pool.submit(worker, key)
     return {"key": key}
