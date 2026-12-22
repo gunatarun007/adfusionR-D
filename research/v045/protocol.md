@@ -1,0 +1,7 @@
+# Recovery evaluation
+
+V0.4.4 (55549c8) remains the immutable baseline. R01–24 are development regressions, scored with original eligibility and the original ambiguity rule. The separate held.json set has never been run through discovery or tracking. Freeze it with the engine before evaluation. No tuning on H results. Run all cases with automatic geometry, ALTO, strict mode, 125 frames at 25 fps. Retry infrastructure crashes only, retaining attempt records.
+
+The primary creator threshold is 70% on H01–07. Include intermittent, obscured and moving targets. H05–07 show different recordings from the same area, which limits independence. Also report all ten positive cases including three supplemental media examples (news, recorded talk, edited monitor demo) and the two unsuitable controls. H09 is clipped and H10 includes cuts, deliberately retained. Eligibility indicates a potential physical target in the excerpt, not guaranteed trackability. No H videos are for redistribution.
+
+Count candidate recall at clip level when any recorded proposal outlines a recognizable intended physical object, including approximate outlines. Count only selected proposals for selection. Separately count complete renders and visually attached, correctly occluded replacements across the full five seconds. Wrong placements are rendered on the wrong object. Score ambiguous results as failures. Use the prior frame review protocol and distinguish measured zeros from unavailable values.

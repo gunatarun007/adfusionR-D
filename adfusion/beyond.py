@@ -88,7 +88,14 @@ def compose(src, artfile, out, person, rate, progress, mode):
     h, w = ref.shape[:2]
     art = cv.imread(str(artfile))
     progress("Classifying surfaces and fitting planes")
-    choice = discover(ref, mode, art.shape[1] / art.shape[0], out)
+    from . import recovery
+
+    choice = None
+    if mode not in ("screen", "replace"):
+        choice = discover(ref, mode, art.shape[1] / art.shape[0], out)
+    target = choice.mode if choice else mode
+    if target in ("screen", "replace"):
+        choice, ref, index = recovery.discover_sequence(src, n, target, out)
     if not choice:
         raise ValueError(
             "No reliable "
@@ -96,10 +103,8 @@ def compose(src, artfile, out, person, rate, progress, mode):
             + " candidate. Check the excluded regions and active boundaries."
         )
     lock = None
-    if choice.mode == "screen":
-        from .surface_lock import track_screen
-
-        H, Q, qs, lock = track_screen(src, choice.q, ref, n, progress)
+    if choice.mode in ("screen", "replace"):
+        H, Q, qs, lock = recovery.track(src, choice, ref, index, n, progress)
     else:
         H, Q, qs = aligned(src, choice, ref, n, progress)
     mode = choice.mode
@@ -152,8 +157,8 @@ def compose(src, artfile, out, person, rate, progress, mode):
             _, m = printlayer.foreground(
                 patch, base, local, lambda a, b: matte(a, cv.GaussianBlur(b, (5, 5), 1))
             )
-            if mode in ("screen", "replace"):
-                # A changing programme may touch all four sides. Only protect
+            if mode == "replace":
+                # For printed panels, protect
                 # compact changes that continue into the surrounding scene.
                 inside = polygon(diff.shape, local)
                 outside = cv.dilate(inside, np.ones((9, 9), np.uint8)) == 0
@@ -171,7 +176,10 @@ def compose(src, artfile, out, person, rate, progress, mode):
                 people[yy - y : bb - y, xx - x : rr - x] = p[
                     yy - v : bb - v, xx - u : rr - u
                 ]
-            if mode in ("screen", "replace"):
+            if mode == "screen":
+                m = recovery.screen_mask(people, polygon(diff.shape, local), patch)
+                people.fill(0)
+            elif mode == "replace":
                 people *= cv.dilate(np.float32(diff > 20), np.ones((5, 5), np.uint8))
                 # Ignore people depicted inside an advertisement.
                 count, labels = cv.connectedComponents(np.uint8(people > 0.3))
