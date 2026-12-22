@@ -1,0 +1,25 @@
+id,eligible,mode,state,reason,elapsed_s,rss_mb,worker_fps,selected_target,verdict,corner_mean_px,corner_max_px,mean_iou,drift_px,edge_step_rms_px,valid_edge_steps,rectified_mae,peak_mask_pct
+R01,True,screen,rejected,Lost independent bezel and anchor support at frame 2,3.01,286,,yes,rejected,,,,,,,,
+R02,True,screen,rejected,Lost independent bezel and anchor support at frame 0,2.64,212,,yes,rejected,,,,,,,,
+R03,True,screen,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,2.65,252,,none,rejected,,,,,,,,
+R04,True,screen,done,,8.6,332,16.13,yes,leakage,0.7729,1.3432,0.9835,0.3047,0.0784,488.0,5.6831,38.755
+R05,True,screen,done,,9.3,330,14.85,yes,pass,0.8122,1.789,0.9831,0.7197,0.0853,496.0,0.4634,0.0
+R06,True,screen,done,,8.29,329,16.65,yes,pass,0.7745,1.5177,0.9705,0.571,0.0664,496.0,1.2912,0.0
+R07,True,screen,rejected,Lost independent bezel and anchor support at frame 93,4.14,172,,yes,rejected,,,,,,,,
+R08,True,screen,rejected,Lost independent bezel and anchor support at frame 7,3.28,210,,yes,rejected,,,,,,,,
+R09,True,screen,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,2.97,210,,none,rejected,,,,,,,,
+R10,True,screen,rejected,Lost independent bezel and anchor support at frame 0,2.69,186,,yes,rejected,,,,,,,,
+R11,True,screen,done,,8.38,331,16.62,yes,ambiguous edge,1.1998,3.1685,0.9355,0.9638,0.0513,496.0,1.8705,0.0
+R12,True,screen,done,,8.61,331,16.08,yes,pass,0.9646,2.6028,0.9612,0.3543,0.0496,496.0,0.9488,0.0
+R13,True,screen,done,,7.7,334,18.45,yes,leakage,0.5932,1.2433,0.9694,0.4574,0.0734,490.0,1.3389,10.0235
+R14,True,screen,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,2.67,175,,none,rejected,,,,,,,,
+R15,True,replace,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,2.68,250,,none,rejected,,,,,,,,
+R16,True,replace,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,2.36,172,,none,rejected,,,,,,,,
+R17,True,replace,rejected,Lost peripheral anchors,3.25,253,,yes,rejected,,,,,,,,
+R18,True,replace,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,2.39,252,,none,rejected,,,,,,,,
+R19,True,replace,rejected,Unverified panel edges at frame 3,2.98,247,,yes,rejected,,,,,,,,
+R20,True,replace,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,2.66,248,,none,rejected,,,,,,,,
+R21,False,screen,rejected,Lost independent bezel and anchor support at frame 0,2.38,187,,wrong,correct rejection,,,,,,,,
+R22,False,screen,rejected,No reliable screen candidate. Check the excluded regions and active boundaries.,2.42,214,,none,correct rejection,,,,,,,,
+R23,False,replace,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,2.4,165,,none,correct rejection,,,,,,,,
+R24,False,replace,rejected,No reliable replace candidate. Check the excluded regions and active boundaries.,2.38,153,,none,correct rejection,,,,,,,,

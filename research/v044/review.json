@@ -1,0 +1,98 @@
+{
+  "R01": [
+    "yes",
+    "rejected"
+  ],
+  "R02": [
+    "yes",
+    "rejected"
+  ],
+  "R03": [
+    "none",
+    "rejected"
+  ],
+  "R04": [
+    "yes",
+    "leakage"
+  ],
+  "R05": [
+    "yes",
+    "pass"
+  ],
+  "R06": [
+    "yes",
+    "pass"
+  ],
+  "R07": [
+    "yes",
+    "rejected"
+  ],
+  "R08": [
+    "yes",
+    "rejected"
+  ],
+  "R09": [
+    "none",
+    "rejected"
+  ],
+  "R10": [
+    "yes",
+    "rejected"
+  ],
+  "R11": [
+    "yes",
+    "ambiguous edge"
+  ],
+  "R12": [
+    "yes",
+    "pass"
+  ],
+  "R13": [
+    "yes",
+    "leakage"
+  ],
+  "R14": [
+    "none",
+    "rejected"
+  ],
+  "R15": [
+    "none",
+    "rejected"
+  ],
+  "R16": [
+    "none",
+    "rejected"
+  ],
+  "R17": [
+    "yes",
+    "rejected"
+  ],
+  "R18": [
+    "none",
+    "rejected"
+  ],
+  "R19": [
+    "yes",
+    "rejected"
+  ],
+  "R20": [
+    "none",
+    "rejected"
+  ],
+  "R21": [
+    "wrong",
+    "correct rejection"
+  ],
+  "R22": [
+    "none",
+    "correct rejection"
+  ],
+  "R23": [
+    "none",
+    "correct rejection"
+  ],
+  "R24": [
+    "none",
+    "correct rejection"
+  ]
+}
