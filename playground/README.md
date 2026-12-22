@@ -1,6 +1,12 @@
-# Local research playground · V0.4 experimental
+# Local research playground · V0.4.1 experimental
 
-From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17340](http://127.0.0.1:17340/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17341](http://127.0.0.1:17341/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+
+## Replacement modes
+
+Select **Billboard or poster · Print** or **TV or monitor · Illuminated** for a strict replacement run. Automatic mode can fall back to a different surface. The strict modes require an identifiable panel and evidence for all four sides. The illuminated mode accepts ordinary content. Select Tracking and boundaries to inspect the fitted quadrilateral and Segmentation to inspect protected pixels. Surface Discovery shows reference proposals even after a tracking rejection.
+
+Install NanoDet below for the evaluated TV and laptop configuration. Without that file, only the semantic mask supplies category evidence. Neither replacement model requires a paid service.
 
 ## Run a test
 
@@ -28,6 +34,7 @@ uv pip install --python .venv/Scripts/python.exe ".[playground]"
 npm.cmd --prefix playground ci --ignore-scripts
 npm.cmd --prefix playground run build
 New-Item -ItemType Directory -Force models
+curl.exe -fL https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/object_detection_nanodet/object_detection_nanodet_2022nov.onnx -o models/nanodet.onnx
 uv venv --python 3.13 models/runtime
 uv pip install --target models/dml --python models/runtime/Scripts/python.exe --no-deps onnxruntime-directml==1.22.0
 curl.exe -fL https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx -o models/depth.onnx

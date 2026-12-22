@@ -21,3 +21,7 @@ The [frontend lockfile](playground/package-lock.json) records React, React DOM, 
 ## Media
 
 The README credits the adapted basketball still and historical motion and yoga fixtures. See [V0.3 credits](research/v03/credits.md), [temporal test credits](research/v031/credits.md) and the [source manifest](research/v03/benchmark_manifest.json). The geometry checks at 375, 430, 560 and 610 seconds used additional excerpts from the same CC BY 3.0 hip stretch recording credited in the README, trimmed and processed for comparison. Workspace and podcast uploads are user-supplied test inputs and are excluded. ALTO is fictional test artwork.
+
+## Replacement research
+
+[OpenCV Zoo NanoDet](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_nanodet) provides the 416 px COCO model and the reference for distribution decoding. See the [Apache 2.0 license](licenses/NanoDet.txt) and [upstream NanoDet](https://github.com/RangiLyu/nanodet). Expected SHA-256 is 4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186. Weights are separate. The existing SegFormer and PPHumanSeg terms still apply. The [frozen manifest](research/v041/frozen.json) links to NASA archive records for evaluation only. No grant of endorsement, logo, likeness, or underlying media rights is implied.

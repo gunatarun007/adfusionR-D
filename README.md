@@ -1,6 +1,10 @@
-# AdFusion V0.4 experimental branch
+# AdFusion V0.4.1 · Unified replacement research
 
-Use the [experiment report](research/v04/report.md) and [Playground setup](playground/README.md). Run .\start.cmd on port 17340 from this branch. Keep this branch checked out for V0.4. The instructions below describe the stable baseline.
+Use [the evaluation and failure log](research/v041/report.md), [frozen excerpts](research/v041/frozen.json) and [Playground setup](playground/README.md). The experimental launcher uses port 17341. The stable wall path is still available. Product and horizontal experiments remain frozen.
+
+The two replacement modes share proposal generation, registration and foreground handling. Select **Billboard or poster** for reflected light or **TV or monitor** for emission. Avoid cuts and targets outside the frame. Review the aperture, bezel and foreground throughout each output before use. A successful render does not certify a correct placement.
+
+See also the [previous V0.4 report](research/v04/report.md). The following material documents the stable baseline.
 
 # AdFusion R&D · V0.3.5
 

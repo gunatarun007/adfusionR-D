@@ -1,0 +1,32 @@
+id,group,mode,eligible,previous,previous_seconds,state,visual,reason,seconds,tree_sample_mb,fps,anchor_rmse_px,corner_step_p95_px,rectified_mae
+P03,original,replace,True,done,7.940452100010589,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.455,2,,,,
+3007426,original,replace,True,done,6.093546099989908,done,True,,6.829,462,14.643834059181657,0.26982884109020233,0.576,0.1931950879006203
+3360182,original,replace,True,rejected,1.3377737999835517,rejected,False,Inconsistent frame motion at frame 23,1.702,176,,,,
+5086597,original,replace,True,rejected,1.2479185999836773,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.725,152,,,,
+3633572,original,replace,True,rejected,1.4552695000020321,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.818,182,,,,
+5659639,original,screen,True,done,11.183116000000155,done,True,,10.285,471,9.722658067367428,0.26878035068511963,0.0,0.0
+11999587,original,screen,True,rejected,1.3077024999947753,done,False,,12.003,461,8.331543093018938,0.16105613112449646,0.517,0.06817781222897225
+6586294,original,screen,True,done,9.792724599974463,done,True,,10.11,469,9.891540250289815,0.3440304845571518,1.161,0.13788039025992624
+5571655,original,screen,True,done,9.651378000009572,done,True,,10.143,462,9.858960374815341,0.2061215564608574,0.02,0.03456636561931029
+6771538,original,screen,True,rejected,1.3361844999890309,rejected,False,Inconsistent frame motion at frame 58,2.836,179,,,,
+3290180,original,screen,True,rejected,1.4132843000115827,rejected,False,Inconsistent frame motion at frame 29,1.693,184,,,,
+B01,new,replace,False,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.68,211,,,,
+B02,new,replace,True,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,2.368,263,,,,
+B03,new,replace,True,,,done,False,,9.398,622,12.76855353825619,0.04175952076911926,2.119,0.885133648938457
+B04,new,replace,True,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.876,109,,,,
+B05,new,replace,True,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,2.212,220,,,,
+B06,new,replace,True,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.992,182,,,,
+B07,new,replace,False,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,1.823,251,,,,
+B08,new,replace,True,,,done,False,,13.894,637,6.477458892872135,0.046991171315312386,0.0,0.0
+B09,new,replace,True,,,rejected,False,No reliable replace candidate. Check the excluded regions and active boundaries.,2.153,179,,,,
+B10,new,replace,True,,,done,True,,22.845,669,3.939576129533186,0.060342930257320404,0.0,0.006424524371305648
+D01,new,screen,True,,,done,False,,15.397,614,7.7936924906383025,0.14427539706230164,1.239,0.3016636755832612
+D02,new,screen,False,,,rejected,False,No reliable screen candidate. Check the excluded regions and active boundaries.,1.934,245,,,,
+D03,new,screen,True,,,rejected,False,Lost peripheral anchors,2.847,178,,,,
+D04,new,screen,True,,,rejected,False,Panel leaves the shot,2.202,249,,,,
+D05,new,screen,True,,,done,False,,11.431,607,10.498067699431141,0.6053526699542999,2.454,0.6381526435678375
+D06,new,screen,True,,,done,True,,7.53,553,4.249758520752648,0.2759983390569687,0.723,0.038793792737297945
+D07,new,screen,True,,,rejected,False,Lost peripheral anchors,5.49,185,,,,
+D08,new,screen,True,,,rejected,False,No reliable screen candidate. Check the excluded regions and active boundaries.,2.191,255,,,,
+D09,new,screen,True,,,done,True,,16.44,678,3.6496122597196035,0.15463125705718994,0.786,0.08009424038018802
+D10,new,screen,True,,,rejected,False,Inconsistent frame motion at frame 39,3.991,243,,,,

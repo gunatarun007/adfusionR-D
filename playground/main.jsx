@@ -144,7 +144,7 @@ function Player({ job }) {
               }}
             >
               <option value="result">Processed</option>
-              <option value="tracking">Tracking</option>
+              <option value="tracking">Tracking and boundaries</option>
               <option value="mask">Segmentation</option>
             </select>
           </div>
@@ -413,7 +413,7 @@ function App() {
               <Layers />
             </div>
             <strong>AdFusion</strong>
-            <span className="version">v0.4 research</span>
+            <span className="version">v0.4.1 research</span>
           </div>
           <div className="local flex items-center gap-2">
             <i /> Local engine
@@ -512,9 +512,9 @@ function App() {
               <select className="border border-emerald-900/20 bg-white rounded-xl p-3 w-full" value={placement} disabled={busy || (!!job && state !== "ready")} onChange={e=>setPlacement(e.target.value)}>
                 <option value="auto">Automatic</option>
                 <option value="wall">Wall placement</option>
-                <option value="replace">Advertisement replacement</option>
+                <option value="replace">Billboard or poster · Print</option>
                 <option value="horizontal">Horizontal surface</option>
-                <option value="screen">Screen replacement</option>
+                <option value="screen">TV or monitor · Illuminated</option>
                 <option value="product">Physical product — Experimental</option>
               </select>
             </label>

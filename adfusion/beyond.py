@@ -9,12 +9,16 @@ from .human import Hybrid
 from .motion import matte
 from .motion import process as wall
 from .motion_tracking import project, track
-from .opportunities import discover, key, order, polygon
+from .opportunities import discover, polygon
 from .render import encoder
 from .temporal import Print, shutter
 
 
 def aligned(src, choice, ref, n, progress):
+    if choice.mode in ("screen", "replace"):
+        from .replacement import register
+
+        return register(src, choice.q, ref, n, progress, polygon)
     h, w = ref.shape[:2]
     H, Q, _, _ = track(src, "similarity", band=1.0, size=(w, h), progress=progress)
     if len(H) != n:
@@ -27,32 +31,6 @@ def aligned(src, choice, ref, n, progress):
         raise ValueError("Product needs a locked shot to avoid depth parallax")
     if np.any(qs < 1) or np.any(qs >= [w - 1, h - 1]):
         raise ValueError("Surface leaves the shot")
-    if choice.green:
-        # Prefer the active border over unrelated camera features for a moving laptop.
-        cap = cv.VideoCapture(str(src))
-        try:
-            for i, q in enumerate(qs):
-                ok, im = cap.read()
-                if not ok:
-                    raise ValueError("Missing screen frame")
-                options = []
-                for c in cv.findContours(
-                    key(im), cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE
-                )[0]:
-                    if cv.contourArea(c) < cv.contourArea(q) * 0.65:
-                        continue
-                    p = cv.approxPolyDP(c, 0.015 * cv.arcLength(c, True), True)
-                    if len(p) == 4 and cv.isContourConvex(p):
-                        options.append(order(p))
-                if options:
-                    p = min(options, key=lambda x: np.linalg.norm(x - q))
-                    if np.max(abs(p - q)) < 0.06 * w and np.max(abs(p - q)) > 1.25:
-                        qs[i] = p
-                        H[i] = cv.getPerspectiveTransform(choice.q, p)
-                if cv.mean(key(im), mask=polygon((h, w), qs[i]))[0] < 0.60:
-                    raise ValueError("Lost active screen")
-        finally:
-            cap.release()
     return H, Q, qs
 
 
@@ -189,20 +167,16 @@ def compose(src, artfile, out, person, rate, progress, mode):
                 patch, base, local, lambda a, b: matte(a, cv.GaussianBlur(b, (5, 5), 1))
             )
             if mode in ("screen", "replace"):
-                if choice.green:
-                    m = 1 - cv.dilate(key(patch), np.ones((3, 3), np.uint8)).astype(
-                        "float32"
-                    )
-                    m[polygon(m.shape, local) == 0] = 0
-                else:
-                    # Content changes alone are not evidence of foreground on a digital display.
-                    # Keep changes connected to moving objects outside the panel.
-                    inside = polygon(diff.shape, local)
-                    outside = cv.dilate(inside, np.ones((15, 15), np.uint8)) == 0
-                    count, labels = cv.connectedComponents(np.uint8(diff > 32))
-                    support = np.bincount(labels[outside], minlength=count)
-                    support[0] = 0
-                    m = cv.GaussianBlur(np.float32(support[labels] > 55), (3, 3), 0.7)
+                # A changing programme may touch all four sides. Only protect
+                # compact changes that continue into the surrounding scene.
+                inside = polygon(diff.shape, local)
+                outside = cv.dilate(inside, np.ones((9, 9), np.uint8)) == 0
+                count, labels = cv.connectedComponents(np.uint8(diff > 32))
+                support = np.bincount(labels[outside], minlength=count)
+                interior = np.bincount(labels[inside > 0], minlength=count)
+                keep = (support > 45) & (interior < inside.sum() * 0.40)
+                keep[0] = False
+                m = cv.GaussianBlur(np.float32(keep[labels]), (3, 3), 0.7)
             (u, v), p = hybrid.detect(frame, q)
             people = np.zeros_like(m)
             xx, yy = max(x, u), max(y, v)
@@ -226,8 +200,6 @@ def compose(src, artfile, out, person, rate, progress, mode):
             else:
                 big = (size[0] * 2, size[1] * 2)
                 target = local
-                if choice.green:
-                    target = local.mean(0) + (local - local.mean(0)) * 1.06
                 warp = cv.getPerspectiveTransform(printlayer.rect, target * 2 + 0.5)
 
                 def sample(tex, warp=warp, big=big, size=size):
@@ -239,29 +211,19 @@ def compose(src, artfile, out, person, rate, progress, mode):
 
                 alpha = sample(np.ones(printlayer.rgb.shape[:2], np.float32))
                 rgb = sample(printlayer.rgb)
-                if choice.green:
-                    gate = cv.dilate(key(patch), np.ones((3, 3), np.uint8))
-                    gate *= cv.dilate(
-                        polygon(diff.shape, local), np.ones((11, 11), np.uint8)
-                    )
-                    alpha *= gate
-                    rgb *= gate[:, :, None]
                 if mode == "horizontal":
                     gray = cv.cvtColor(base, cv.COLOR_BGR2GRAY).astype("float32")
                     smooth = cv.GaussianBlur(gray, (0, 0), 6)
                     rgb *= np.clip((smooth / 210) ** 0.65, 0.32, 1.05)[:, :, None]
                     rgb += ((gray - smooth) * 0.42 * alpha)[:, :, None]
+                elif mode == "screen":
+                    # Emission and a fixed black floor, independent of playback.
+                    rgb = rgb * 0.97 + alpha[:, :, None] * 5
                 else:
-                    value = cv.mean(base, mask=np.uint8(alpha > 0.5))[:3]
                     if i == 0:
+                        value = cv.mean(base, mask=np.uint8(alpha > 0.5))[:3]
                         gain = float(np.clip(np.mean(value) / 150, 0.67, 1.12))
                     rgb *= gain
-                    if mode == "screen" and not choice.green:
-                        rgb += (
-                            np.maximum(0, base.astype("float32") - 240)
-                            * 0.2
-                            * alpha[:, :, None]
-                        )
 
                 def expose(a, vel=vel):
                     return cv.filter2D(

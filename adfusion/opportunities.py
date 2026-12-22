@@ -20,7 +20,6 @@ class Candidate:
     q: np.ndarray
     score: float
     box: np.ndarray | None = None
-    green: bool = False
 
 
 def order(p):
@@ -30,105 +29,18 @@ def order(p):
     return np.roll(p, -int(np.argmin(p.sum(1))), axis=0).copy()
 
 
-def key(frame):
-    b, g, r = cv.split(frame.astype("int16"))
-    return ((g > 90) & (g > r * 1.18) & (g > b * 1.45)).astype("uint8")
-
-
 def polygon(shape, q):
     return cv.fillConvexPoly(np.zeros(shape, np.uint8), np.int32(np.rint(q)), 1)
 
 
 def panels(frame, label, mode):
-    h, w = label.shape
-    gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
-    edges = cv.Canny(gray, 42, 118)
-    green = key(frame)
-    sem = np.isin(label, SCREEN if mode == "screen" else SIGN).astype("uint8")
-    layers = [cv.morphologyEx(edges, cv.MORPH_CLOSE, np.ones((3, 3), np.uint8))]
-    for t in [35, 75, 140, 205]:
-        layers.append(cv.threshold(gray, t, 255, cv.THRESH_BINARY)[1])
-    if mode == "replace":
-        layers.append(cv.morphologyEx(sem, cv.MORPH_CLOSE, np.ones((13, 13), np.uint8)))
-    if mode == "screen":
-        layers.insert(0, green)
-    seen = set()
-    for index, layer in enumerate(layers):
-        for c in cv.findContours(layer, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)[0]:
-            if cv.contourArea(c) < 0.006 * w * h:
-                continue
-            p = cv.approxPolyDP(c, 0.018 * cv.arcLength(c, True), True)
-            if mode == "replace" and len(p) > 4:
-                hull = cv.convexHull(c)
-                if cv.contourArea(c) > 0.78 * cv.contourArea(hull):
-                    p = cv.approxPolyDP(hull, 0.026 * cv.arcLength(hull, True), True)
-            if len(p) != 4 or not cv.isContourConvex(p):
-                continue
-            q = order(p)
-            sig = tuple(np.int32(q.ravel() / 5))
-            if sig in seen:
-                continue
-            seen.add(sig)
-            sides = np.linalg.norm(q - np.roll(q, -1, axis=0), axis=1)
-            if (
-                sides.min() < 28
-                or np.max(sides / np.roll(sides, 2)) > 1.65
-                or np.any(q < 3)
-                or np.any(q >= [w - 3, h - 3])
-            ):
-                continue
-            aspect = sides[::2].mean() / sides[1::2].mean()
-            if not 0.38 < aspect < 3.6:
-                continue
-            mask = polygon(label.shape, q)
-            evidence = cv.mean(sem, mask=mask)[0]
-            keyed = (
-                mode == "screen" and index == 0 and cv.mean(green, mask=mask)[0] > 0.89
-            )
-            if keyed and evidence < 0.28:
-                ring = cv.dilate(mask, np.ones((11, 11), np.uint8)) - mask
-                if (
-                    aspect < 1.15
-                    or aspect > 2.4
-                    or np.std(gray[mask > 0]) > 26
-                    or np.median(gray[ring > 0]) > 95
-                ):
-                    continue
-            elif not keyed and evidence < 0.58:
-                continue
-            if mode == "screen" and not keyed and aspect < 1.05:
-                continue
-            # All four borders must have image evidence independent of the class mask.
-            border = np.zeros_like(edges)
-            cv.polylines(border, [np.int32(q)], True, 1, 1)
-            support = (
-                cv.mean(cv.dilate(edges, np.ones((5, 5), np.uint8)), mask=border)[0]
-                / 255
-            )
-            rim = cv.dilate(edges, np.ones((5, 5), np.uint8))
-            line_scores = []
-            for start, end in zip(q, np.roll(q, -1, axis=0)):
-                xs, ys = np.rint(np.linspace(start, end, 80)).astype(int).T
-                line_scores.append(float(np.mean(rim[ys, xs] > 0)))
-            if (support < 0.72 or min(line_scores) < 0.54) and not keyed:
-                continue
-            if (
-                mode == "replace"
-                and cv.mean(
-                    np.uint8(np.isin(label, [12, 148, 17, 18])),
-                    mask=cv.dilate(border, np.ones((11, 11), np.uint8)),
-                )[0]
-                > 0.045
-            ):
-                continue
-            size = cv.contourArea(q) / (w * h)
-            score = (
-                0.35 * evidence
-                + 0.3 * support
-                + 0.25 * min(1, np.sqrt(size / 0.10))
-                + 0.1 * keyed
-            )
-            yield Candidate(mode, q, float(score), green=keyed)
+    from .replacement import proposals
+
+    screen = mode == "screen"
+    for q, score in proposals(
+        frame, label, screen, SCREEN if screen else SIGN, order, polygon
+    ):
+        yield Candidate(mode, q, score)
 
 
 def plane(frame, label, mode, aspect):
