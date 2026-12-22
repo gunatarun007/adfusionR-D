@@ -69,6 +69,7 @@ def run(folder):
         occlusion=occlusion,
         peak=data["peak_occlusion"],
         method=data["method"],
+        surface_lock=data.get("surface_lock"),
         calls=data["person_calls"],
         frames=meta["frames"],
     )

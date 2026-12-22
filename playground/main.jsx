@@ -439,7 +439,7 @@ function App() {
               <Layers />
             </div>
             <strong>AdFusion</strong>
-            <span className="version">v0.4.2 research</span>
+            <span className="version">v0.4.3 research</span>
           </div>
           <div className="local flex items-center gap-2">
             <i /> Local engine
@@ -675,6 +675,11 @@ function App() {
             </div>
           </div>
         )}
+        {job?.surface_lock && <section className="card mt-5 p-5">
+          <h2 className="font-semibold">Surface Lock · {job.surface_lock.locked ? "Stationary display" : "Following motion"}</h2>
+          <p className="text-sm text-slate-600 mt-2">Median tracking confidence {pct(job.surface_lock.confidence)} · {job.surface_lock.recoveries.length} frames recovered from keyframes</p>
+          <p className="text-sm mt-1">Select Tracking and boundaries to inspect the aperture against the physical bezel.</p>
+        </section>}
         {job?.creative && <Creative job={job} files={[ad,...variants]} />}
         {job?.surface && (
           <details className="card diag" open={state === "rejected"}>

@@ -95,7 +95,13 @@ def compose(src, artfile, out, person, rate, progress, mode):
             + mode
             + " candidate. Check the excluded regions and active boundaries."
         )
-    H, Q, qs = aligned(src, choice, ref, n, progress)
+    lock = None
+    if choice.mode == "screen":
+        from .surface_lock import track_screen
+
+        H, Q, qs, lock = track_screen(src, choice.q, ref, n, progress)
+    else:
+        H, Q, qs = aligned(src, choice, ref, n, progress)
     mode = choice.mode
     if mode in ("screen", "replace"):
         from .creative import prepare
@@ -210,8 +216,13 @@ def compose(src, artfile, out, person, rate, progress, mode):
                         cv.GaussianBlur(a, (3, 3), 0.52), -1, shutter(vel)
                     )
 
-                alpha = expose(alpha)
-                layer = expose(rgb) + patch * (1 - alpha[:, :, None])
+                if mode == "screen":
+                    from .surface_lock import composite_screen
+
+                    layer = composite_screen(patch, local, rgb, alpha, expose)
+                else:
+                    alpha = expose(alpha)
+                    layer = expose(rgb) + patch * (1 - alpha[:, :, None])
             coverage.append(float((alpha * m).sum() / max(1, alpha.sum())))
             preview = frame.copy()
             cv.polylines(preview, [np.int32(q)], True, (255, 160, 10), 2, cv.LINE_AA)
@@ -262,6 +273,7 @@ def compose(src, artfile, out, person, rate, progress, mode):
     )
     metrics = {
         "method": mode,
+        "surface_lock": lock,
         "person_calls": hybrid.calls,
         "peak_occlusion": max(coverage),
         "inlier_rmse_median_px": float(np.median(Q[:, 2])),

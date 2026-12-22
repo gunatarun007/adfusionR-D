@@ -1,6 +1,12 @@
-# Local research playground · V0.4.2 experimental
+# Local research playground · V0.4.3 experimental
 
-From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17342](http://127.0.0.1:17342/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17343](http://127.0.0.1:17343/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+
+## Surface Lock
+
+Select **TV or monitor · Illuminated** and generate a continuous clip. The result shows whether the tracker locked a stationary display or followed motion, median combined anchor and edge support, and the count of recovery frames. Choose **Tracking and boundaries** to compare the blue outline against the bezel. Automatic mode also runs Surface Lock when it selects a display. Print, product, horizontal and wall paths are unchanged.
+
+The symmetric filter needs future frames, so this is an offline renderer. An edge-on view, missing bezel, severe occlusion, weak contrast or a shot cut can still cause rejection. Inspect the unscaled result and foreground masks before use.
 
 ## Adaptive artwork
 

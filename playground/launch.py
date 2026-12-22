@@ -10,7 +10,7 @@ import uvicorn
 
 from .media import HERE, MODEL, PROBE
 
-PORT = 17342
+PORT = 17343
 URL = f"http://127.0.0.1:{PORT}/"
 
 

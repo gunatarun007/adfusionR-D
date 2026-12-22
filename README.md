@@ -1,6 +1,10 @@
+# AdFusion V0.4.3 · Surface Lock
+
+This experimental branch stabilizes screen replacements using physical borders and surrounding landmarks. See the [paired evaluation](research/v043/report.md), [per-clip metrics](research/v043/metrics.csv) and [Playground setup](playground/README.md). Run .\start.cmd on Windows to use port 17343. The TV missed the 70% edge-relative improvement target despite a stationary output transform. Earlier research summaries follow.
+
 # AdFusion V0.4.2 · Dynamic creative adaptation
 
-This experimental branch fits brand artwork to existing panels after tracking. See [four paired evaluations and limitations](research/v042/report.md), [measurements](research/v042/metrics.csv) and [Playground setup](playground/README.md). Start with .\start.cmd on port 17342. Automatic layout affects screen and print replacements only. The earlier research summaries follow.
+This experimental branch fits brand artwork to existing panels after tracking. See [four paired evaluations and limitations](research/v042/report.md), [measurements](research/v042/metrics.csv) and [Playground setup](playground/README.md). The V0.4.2 launcher used port 17342. Automatic layout affects screen and print replacements only. The earlier research summaries follow.
 
 # AdFusion V0.4.1 · Unified replacement research
 
