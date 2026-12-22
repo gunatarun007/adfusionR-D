@@ -1,3 +1,7 @@
+# AdFusion V0.4 experimental branch
+
+Use the [experiment report](research/v04/report.md) and [Playground setup](playground/README.md). Run .\start.cmd on port 17340 from this branch. Keep this branch checked out for V0.4. The instructions below describe the stable baseline.
+
 # AdFusion R&D · V0.3.5
 
 Local Windows research software for inserting one opaque poster into a short, continuous shot of a wall. The Research Playground combines automatic placement, camera tracking, foreground occlusion and perspective estimation. Review every render. This is experimental software.

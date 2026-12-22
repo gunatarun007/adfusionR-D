@@ -4,10 +4,12 @@ import json
 
 import cv2 as cv
 import numpy as np
-from .motion import process as wall, matte
-from .motion_tracking import track, project
-from .opportunities import discover, key, polygon, order
+
 from .human import Hybrid
+from .motion import matte
+from .motion import process as wall
+from .motion_tracking import project, track
+from .opportunities import discover, key, order, polygon
 from .render import encoder
 from .temporal import Print, shutter
 
@@ -228,7 +230,7 @@ def compose(src, artfile, out, person, rate, progress, mode):
                     target = local.mean(0) + (local - local.mean(0)) * 1.06
                 warp = cv.getPerspectiveTransform(printlayer.rect, target * 2 + 0.5)
 
-                def sample(tex):
+                def sample(tex, warp=warp, big=big, size=size):
                     return cv.resize(
                         cv.warpPerspective(tex, warp, big),
                         size,
@@ -261,7 +263,7 @@ def compose(src, artfile, out, person, rate, progress, mode):
                             * alpha[:, :, None]
                         )
 
-                def expose(a):
+                def expose(a, vel=vel):
                     return cv.filter2D(
                         cv.GaussianBlur(a, (3, 3), 0.52), -1, shutter(vel)
                     )
@@ -316,16 +318,16 @@ def compose(src, artfile, out, person, rate, progress, mode):
         coverage=coverage,
         in_frame=np.ones(n),
     )
-    metrics = dict(
-        method=mode,
-        person_calls=hybrid.calls,
-        peak_occlusion=max(coverage),
-        inlier_rmse_median_px=float(np.median(Q[:, 2])),
-        frames=n,
-        score=choice.score,
-        rectified_mae=float(np.mean(changes)),
-        mean_occlusion=float(np.mean(coverage)),
-    )
+    metrics = {
+        "method": mode,
+        "person_calls": hybrid.calls,
+        "peak_occlusion": max(coverage),
+        "inlier_rmse_median_px": float(np.median(Q[:, 2])),
+        "frames": n,
+        "score": choice.score,
+        "rectified_mae": float(np.mean(changes)),
+        "mean_occlusion": float(np.mean(coverage)),
+    }
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
 

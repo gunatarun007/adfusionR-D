@@ -1,10 +1,12 @@
 """Experimental reference-frame candidates. Coordinates are always source pixels."""
 
 from dataclasses import dataclass
+
 import cv2 as cv
 import numpy as np
+
 from .geometry import infer
-from .surfaces import segment, diagnostic
+from .surfaces import diagnostic, segment
 
 MODES = ("wall", "auto", "replace", "horizontal", "screen", "product")
 TABLE = [15, 33, 45, 64, 70]
@@ -134,7 +136,7 @@ def plane(frame, label, mode, aspect):
     paired, _ = infer(frame)
     d = paired.mean(0)
     f = max(w, h)
-    Y, X = np.indices((h, w))
+
     edges = cv.Canny(frame, 48, 120) > 0
     for ids in [TABLE] if mode == "product" else [TABLE, [3]]:
         mask = np.isin(label, ids)

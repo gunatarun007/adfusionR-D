@@ -1,0 +1,585 @@
+{
+  "legacy": {
+    "secondary.mp4": true,
+    "motion_tracking_preview.mp4": true,
+    "segmentation_preview.mp4": true,
+    "tracking_preview.mp4": true,
+    "motion_adfusion_output.mp4": true,
+    "secondary_original.mp4": true,
+    "comparison.mp4": true,
+    "motion_comparison.mp4": true,
+    "motion_segmentation_preview.mp4": true,
+    "original.mp4": true,
+    "adfusion_output.mp4": true,
+    "motion_original.mp4": true
+  },
+  "wall": {
+    "F01": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / few matches / Insufficient fixed structure"
+    },
+    "F02": {
+      "match": true,
+      "sha256": null,
+      "rejection": "unsafe geometry / Unreliable patch consensus / No broad background surface"
+    },
+    "F03": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / No broad background surface"
+    },
+    "F04": {
+      "match": true,
+      "sha256": "f8ae2e6995592767919645a70fc31d243cb2f33a4826160fa8f979602cab1549",
+      "rejection": null
+    },
+    "F05": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / few matches / No broad background surface"
+    },
+    "K01": {
+      "match": true,
+      "sha256": null,
+      "rejection": "No safe placement. Intersects an object, seam or uncertain wall boundary."
+    },
+    "K02": {
+      "match": true,
+      "sha256": null,
+      "rejection": "unsafe geometry / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "K03": {
+      "match": true,
+      "sha256": "8b54ed7c1b2cf1756653d60bbf9b27e8eafec590a8e15f325955696a6f60e434",
+      "rejection": null
+    },
+    "K04": {
+      "match": true,
+      "sha256": null,
+      "rejection": "unsafe geometry / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "K05": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "O01": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / No broad background surface"
+    },
+    "O02": {
+      "match": true,
+      "sha256": null,
+      "rejection": "No safe placement. No persistent wall plane with adequate area."
+    },
+    "O03": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / No broad background surface"
+    },
+    "O04": {
+      "match": true,
+      "sha256": null,
+      "rejection": "No safe placement. No persistent wall plane with adequate area."
+    },
+    "O05": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / No broad background surface"
+    },
+    "P01": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / No persistent distributed anchors"
+    },
+    "P02": {
+      "match": true,
+      "sha256": null,
+      "rejection": "No safe placement. Narrow region without structural support."
+    },
+    "P03": {
+      "match": true,
+      "sha256": "d5bf8b2c712706093e2c0c4b7e19b7bdc2a28b6dcf689152d38bf2dd9600bf3b",
+      "rejection": null
+    },
+    "P04": {
+      "match": true,
+      "sha256": "10f302e5e44a7eafb307ba5a10c0209e05e8d954208bc3a988803d950e2d8ac7",
+      "rejection": null
+    },
+    "P05": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / No persistent distributed anchors"
+    },
+    "S01": {
+      "match": true,
+      "sha256": "710b8b0b2c503c6490903754f9c4c9ebf247ca29861ccfb33e4a4399600f05b6",
+      "rejection": null
+    },
+    "S02": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "S03": {
+      "match": true,
+      "sha256": null,
+      "rejection": "Excess shear / Unreliable patch consensus / No broad background surface"
+    },
+    "S04": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "S05": {
+      "match": true,
+      "sha256": null,
+      "rejection": "Excess shear / Unreliable patch consensus / No broad background surface"
+    },
+    "V01": {
+      "match": true,
+      "sha256": null,
+      "rejection": "few matches / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "V02": {
+      "match": true,
+      "sha256": null,
+      "rejection": "No safe placement. No persistent wall plane with adequate area."
+    },
+    "V03": {
+      "match": true,
+      "sha256": null,
+      "rejection": "insufficient consensus or spatial support / Unreliable patch consensus / Insufficient fixed structure"
+    },
+    "V04": {
+      "match": true,
+      "sha256": null,
+      "rejection": "unsafe geometry / few matches / Insufficient fixed structure"
+    },
+    "V05": {
+      "match": true,
+      "sha256": null,
+      "rejection": "few matches / few matches / Insufficient fixed structure"
+    }
+  },
+  "analytic": [
+    {
+      "angle": 0,
+      "corner": false,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.0,
+      "method": "Insufficient evidence for a tilt",
+      "before": {
+        "aspect_error_pct": 0.0,
+        "skew_deg": 0.0
+      },
+      "after": {
+        "aspect_error_pct": 0.0,
+        "skew_deg": 0.0
+      }
+    },
+    {
+      "angle": 0,
+      "corner": false,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 0.0,
+      "method": "Insufficient evidence for a tilt",
+      "before": {
+        "aspect_error_pct": 0.0,
+        "skew_deg": 0.0
+      },
+      "after": {
+        "aspect_error_pct": 0.0,
+        "skew_deg": 0.0
+      }
+    },
+    {
+      "angle": 0,
+      "corner": false,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 0.0,
+      "method": "Insufficient evidence for a tilt",
+      "before": {
+        "aspect_error_pct": 1.1102230246251565e-14,
+        "skew_deg": 0.0
+      },
+      "after": {
+        "aspect_error_pct": 1.1102230246251565e-14,
+        "skew_deg": 0.0
+      }
+    },
+    {
+      "angle": 20,
+      "corner": false,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.6513150889069983,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 4.481052084113745,
+        "skew_deg": 3.8217265616332097
+      },
+      "after": {
+        "aspect_error_pct": 0.05252921849753234,
+        "skew_deg": 0.16663783434058216
+      }
+    },
+    {
+      "angle": 20,
+      "corner": false,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 4.426384146192463,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 6.794705257053845,
+        "skew_deg": 4.7731825556817125
+      },
+      "after": {
+        "aspect_error_pct": 3.127831812181725,
+        "skew_deg": 0.014521373428558767
+      }
+    },
+    {
+      "angle": 20,
+      "corner": false,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 3.4200854326827748,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 2.8554026816289824,
+        "skew_deg": 3.186215209362851
+      },
+      "after": {
+        "aspect_error_pct": 1.8320433395855984,
+        "skew_deg": 0.07000834891467697
+      }
+    },
+    {
+      "angle": 30,
+      "corner": false,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.012147758367964044,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 2.0877977030709594,
+        "skew_deg": 5.57760510665754
+      },
+      "after": {
+        "aspect_error_pct": 0.003915210968485905,
+        "skew_deg": 0.00021591592250395946
+      }
+    },
+    {
+      "angle": 30,
+      "corner": false,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 5.789656897853074,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 5.514588628416284,
+        "skew_deg": 6.959680904449115
+      },
+      "after": {
+        "aspect_error_pct": 6.35149172716546,
+        "skew_deg": 0.014422325926960149
+      }
+    },
+    {
+      "angle": 30,
+      "corner": false,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 4.455229396987799,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 0.3818910872073866,
+        "skew_deg": 4.652489808692471
+      },
+      "after": {
+        "aspect_error_pct": 4.0928618658742755,
+        "skew_deg": 0.04364826558181372
+      }
+    },
+    {
+      "angle": 40,
+      "corner": false,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.027916559153226904,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 3.694944468079675,
+        "skew_deg": 7.15572933980405
+      },
+      "after": {
+        "aspect_error_pct": 0.018489044650249475,
+        "skew_deg": 0.012404032730275065
+      }
+    },
+    {
+      "angle": 40,
+      "corner": false,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 6.396166789032877,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 1.0916310085828607,
+        "skew_deg": 8.918719605408512
+      },
+      "after": {
+        "aspect_error_pct": 9.947526259748319,
+        "skew_deg": 0.007244435706564089
+      }
+    },
+    {
+      "angle": 40,
+      "corner": false,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 5.0572592768027285,
+      "method": "Vanishing lines corroborated by depth",
+      "before": {
+        "aspect_error_pct": 7.234894528379021,
+        "skew_deg": 5.972578617315257
+      },
+      "after": {
+        "aspect_error_pct": 6.993246724159952,
+        "skew_deg": 0.008897083226484158
+      }
+    },
+    {
+      "angle": 32,
+      "corner": true,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.014578908576160277,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 1.222849915817914,
+        "skew_deg": 5.909065147627183
+      },
+      "after": {
+        "aspect_error_pct": 0.006568744635870871,
+        "skew_deg": 0.0028030215674384666
+      }
+    },
+    {
+      "angle": 32,
+      "corner": true,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 0.011662756219339473,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 4.894123084026669,
+        "skew_deg": 7.371684463212779
+      },
+      "after": {
+        "aspect_error_pct": 3.9375412465132986,
+        "skew_deg": 1.2358008763143733
+      }
+    },
+    {
+      "angle": 32,
+      "corner": true,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 0.017495246394463478,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 1.4365598306860683,
+        "skew_deg": 4.929554555457235
+      },
+      "after": {
+        "aspect_error_pct": 2.825211241379022,
+        "skew_deg": 0.828775108297311
+      }
+    },
+    {
+      "angle": 45,
+      "corner": true,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.018027394385649362,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 8.128708090832127,
+        "skew_deg": 7.863195290514384
+      },
+      "after": {
+        "aspect_error_pct": 0.01669868150631082,
+        "skew_deg": 0.0038058703533975324
+      }
+    },
+    {
+      "angle": 45,
+      "corner": true,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 0.014421228434282223,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 2.480854176898295,
+        "skew_deg": 9.794630983997626
+      },
+      "after": {
+        "aspect_error_pct": 5.525896941815523,
+        "skew_deg": 1.5100137960857498
+      }
+    },
+    {
+      "angle": 45,
+      "corner": true,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 0.021633904063161333,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 12.362324318254569,
+        "skew_deg": 6.5652287953581965
+      },
+      "after": {
+        "aspect_error_pct": 4.069302121565088,
+        "skew_deg": 1.0133644671739088
+      }
+    },
+    {
+      "angle": 57,
+      "corner": true,
+      "focal_over_width": 1.0,
+      "normal_error_deg": 0.020415070844876516,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 24.598199789426168,
+        "skew_deg": 9.302598294185396
+      },
+      "after": {
+        "aspect_error_pct": 0.030444728854217562,
+        "skew_deg": 0.005027931820490041
+      }
+    },
+    {
+      "angle": 57,
+      "corner": true,
+      "focal_over_width": 0.8,
+      "normal_error_deg": 0.01633103639106749,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 15.936661752553217,
+        "skew_deg": 11.571574870993274
+      },
+      "after": {
+        "aspect_error_pct": 7.24839749880376,
+        "skew_deg": 1.6065930194346145
+      }
+    },
+    {
+      "angle": 57,
+      "corner": true,
+      "focal_over_width": 1.2,
+      "normal_error_deg": 0.024499615804712518,
+      "method": "Corner supported by depth and a vertical seam",
+      "before": {
+        "aspect_error_pct": 31.329812708606063,
+        "skew_deg": 7.772969675417911
+      },
+      "after": {
+        "aspect_error_pct": 5.488311763156717,
+        "skew_deg": 1.0798515827229236
+      }
+    }
+  ],
+  "rgb": [
+    {
+      "angle": 0,
+      "corner": false,
+      "normal_error_deg": 0.0,
+      "method": "Insufficient evidence for a tilt",
+      "confidence": "Low",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 418.234368,
+        "provider": "DmlExecutionProvider",
+        "seconds": 1.9802108999865595
+      }
+    },
+    {
+      "angle": 20,
+      "corner": false,
+      "normal_error_deg": 19.999999999999993,
+      "method": "Insufficient evidence for a tilt",
+      "confidence": "Low",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 419.115008,
+        "provider": "DmlExecutionProvider",
+        "seconds": 2.7616345999995247
+      }
+    },
+    {
+      "angle": 30,
+      "corner": false,
+      "normal_error_deg": 0.012147758367964044,
+      "method": "Vanishing lines corroborated by depth",
+      "confidence": "Moderate",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 419.38944,
+        "provider": "DmlExecutionProvider",
+        "seconds": 3.039067499979865
+      }
+    },
+    {
+      "angle": 40,
+      "corner": false,
+      "normal_error_deg": 0.027916559153226904,
+      "method": "Vanishing lines corroborated by depth",
+      "confidence": "Moderate",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 418.205696,
+        "provider": "DmlExecutionProvider",
+        "seconds": 2.09311620000517
+      }
+    },
+    {
+      "angle": 32,
+      "corner": true,
+      "normal_error_deg": 2.8277718369749802,
+      "method": "Corner supported by depth and a vertical seam",
+      "confidence": "Moderate",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 417.845248,
+        "provider": "DmlExecutionProvider",
+        "seconds": 1.914199799997732
+      }
+    },
+    {
+      "angle": 45,
+      "corner": true,
+      "normal_error_deg": 0.021386340320658784,
+      "method": "Corner supported by depth and a vertical seam",
+      "confidence": "Moderate",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 418.717696,
+        "provider": "DmlExecutionProvider",
+        "seconds": 1.9410179000115022
+      }
+    },
+    {
+      "angle": 57,
+      "corner": true,
+      "normal_error_deg": 3.3466129442081702,
+      "method": "Corner supported by depth and a vertical seam",
+      "confidence": "Moderate",
+      "runtime": {
+        "adapter": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "peak_ram_mb": 418.230272,
+        "provider": "DmlExecutionProvider",
+        "seconds": 2.9640009999857284
+      }
+    }
+  ],
+  "browser_download_hash_match": {
+    "replace": true,
+    "screen": true,
+    "horizontal": true,
+    "product": true,
+    "auto": true
+  }
+}

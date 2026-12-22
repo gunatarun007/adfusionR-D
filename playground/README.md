@@ -1,6 +1,6 @@
-# Local research playground · V0.3.5
+# Local research playground · V0.4 experimental
 
-From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17334](http://127.0.0.1:17334/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
+From the Windows repository root run `.\start.cmd` or double-click start.cmd. The launcher uses the local Python environment and serves React and FastAPI together on [127.0.0.1:17340](http://127.0.0.1:17340/). Reopening it connects to the same instance. Keep the launch window running. Use Ctrl+C to stop a foreground instance.
 
 ## Run a test
 
